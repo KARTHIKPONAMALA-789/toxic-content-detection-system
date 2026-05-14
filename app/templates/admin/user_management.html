@@ -1,0 +1,1128 @@
+{% extends "base.html" %}
+
+{% block title %}User Management{% endblock %}
+
+{% block page_title %}User Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Stats Cards */
+    .stats-mini-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-mini-card {
+        background: white;
+        border-radius: 24px;
+        padding: 1.5rem;
+        border: 1px solid rgba(31, 110, 159, 0.08);
+        box-shadow: 0 10px 25px -15px #1d3f5c;
+        transition: transform 0.2s ease;
+    }
+
+    .stat-mini-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 30px -15px #1f6e9f;
+    }
+
+    .stat-mini-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1f4662;
+        line-height: 1.2;
+    }
+
+    .stat-mini-label {
+        color: #6f8fae;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .stat-mini-icon {
+        float: right;
+        font-size: 2.5rem;
+        opacity: 0.15;
+        color: #1f6e9f;
+    }
+
+    /* Filter Section */
+    .filter-section {
+        background: white;
+        border-radius: 28px;
+        padding: 1.8rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 25px -15px #1d3f5c;
+        border: 1px solid rgba(31, 110, 159, 0.08);
+    }
+
+    .filter-title {
+        font-weight: 600;
+        color: #1f4662;
+        margin-bottom: 1.2rem;
+        font-size: 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .filter-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr auto;
+        gap: 1rem;
+        align-items: end;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+    }
+
+    .filter-label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #8aa9c5;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .filter-input, .filter-select {
+        padding: 0.8rem 1.2rem;
+        border: 2px solid #e2ecf6;
+        border-radius: 18px;
+        font-size: 0.95rem;
+        font-family: 'Inter', sans-serif;
+        background: #f8fcff;
+        transition: all 0.2s ease;
+    }
+
+    .filter-input:focus, .filter-select:focus {
+        outline: none;
+        border-color: #1f6e9f;
+        background: white;
+        box-shadow: 0 0 0 4px rgba(31, 110, 159, 0.1);
+    }
+
+    .filter-btn {
+        background: #1f6e9f;
+        color: white;
+        border: none;
+        padding: 0.8rem 2rem;
+        border-radius: 18px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        height: fit-content;
+    }
+
+    .filter-btn:hover {
+        background: #15527a;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px -10px #1f6e9f;
+    }
+
+    .reset-btn {
+        background: white;
+        color: #6f8fae;
+        border: 2px solid #e2ecf6;
+        padding: 0.8rem 2rem;
+        border-radius: 18px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .reset-btn:hover {
+        border-color: #1f6e9f;
+        color: #1f6e9f;
+    }
+
+    /* Table Card */
+    .table-card {
+        background: white;
+        border-radius: 28px;
+        padding: 1.8rem;
+        box-shadow: 0 15px 35px -20px #1d3f5c;
+        border: 1px solid rgba(31, 110, 159, 0.08);
+    }
+
+    .table-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.8rem;
+    }
+
+    .table-title {
+        font-weight: 600;
+        color: #1f4662;
+        font-size: 1.2rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .table-stats {
+        background: #f0f7ff;
+        padding: 0.4rem 1.2rem;
+        border-radius: 60px;
+        font-size: 0.9rem;
+        color: #1f6e9f;
+        font-weight: 500;
+    }
+
+    .users-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .users-table th {
+        text-align: left;
+        padding: 1rem 0.8rem;
+        color: #8aa9c5;
+        font-weight: 600;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 2px solid #e2ecf6;
+    }
+
+    .users-table td {
+        padding: 1.2rem 0.8rem;
+        border-bottom: 1px solid #e2ecf6;
+        color: #1f4662;
+        font-size: 0.95rem;
+        vertical-align: middle;
+    }
+
+    .user-info-cell {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .user-avatar {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, #f0f7ff, #e5f0fa);
+        border-radius: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #1f6e9f;
+        font-weight: 600;
+        font-size: 1.1rem;
+        text-transform: uppercase;
+        box-shadow: 0 8px 15px -8px #1f6e9f;
+    }
+
+    .user-details {
+        line-height: 1.4;
+    }
+
+    .user-name {
+        font-weight: 600;
+        color: #1f4662;
+        font-size: 1rem;
+    }
+
+    .user-email {
+        font-size: 0.8rem;
+        color: #8aa9c5;
+    }
+
+    .points-badge {
+        padding: 0.4rem 1rem;
+        border-radius: 60px;
+        font-weight: 600;
+        display: inline-block;
+        font-size: 0.9rem;
+    }
+
+    .points-high {
+        background: #fee9e7;
+        color: #b53b3b;
+    }
+
+    .points-medium {
+        background: #fff3e0;
+        color: #b87c1f;
+    }
+
+    .points-low {
+        background: #e0f2e5;
+        color: #1f7a4c;
+    }
+
+    .status-badge {
+        padding: 0.4rem 1.2rem;
+        border-radius: 60px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .status-active {
+        background: #e0f2e5;
+        color: #1f7a4c;
+    }
+
+    .status-blocked {
+        background: #fee9e7;
+        color: #b53b3b;
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+    }
+
+    .action-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-size: 1.1rem;
+        background: #f8fcff;
+        color: #1f6e9f;
+        border: 2px solid transparent;
+    }
+
+    .action-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 15px -8px #1f6e9f;
+    }
+
+    .btn-view {
+        background: #f0f7ff;
+        color: #1f6e9f;
+    }
+
+    .btn-view:hover {
+        background: #1f6e9f;
+        color: white;
+    }
+
+    .btn-edit {
+        background: #fff3e0;
+        color: #b87c1f;
+    }
+
+    .btn-edit:hover {
+        background: #b87c1f;
+        color: white;
+    }
+
+    .btn-delete {
+        background: #fee9e7;
+        color: #b53b3b;
+    }
+
+    .btn-delete:hover {
+        background: #b53b3b;
+        color: white;
+    }
+
+    .btn-toggle {
+        background: #e5f0fa;
+        color: #1f6e9f;
+    }
+
+    .btn-toggle.blocked {
+        background: #fee9e7;
+        color: #b53b3b;
+    }
+
+    /* Modal Styles */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 20, 40, 0.7);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 2000;
+    }
+
+    .modal-overlay.active {
+        display: flex;
+    }
+
+    .modal-card {
+        background: white;
+        border-radius: 40px;
+        width: 90%;
+        max-width: 600px;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow: 0 50px 70px -20px #0f2638;
+        animation: modalSlideIn 0.3s ease;
+    }
+
+    .modal-card.large {
+        max-width: 800px;
+    }
+
+    .modal-card.small {
+        max-width: 450px;
+    }
+
+    @keyframes modalSlideIn {
+        from {
+            transform: translateY(30px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    .modal-header {
+        padding: 2rem 2rem 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 2px solid #f0f7ff;
+    }
+
+    .modal-header h2 {
+        font-size: 1.6rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #1f4662, #1f6e9f);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 2rem;
+        cursor: pointer;
+        color: #8aa9c5;
+        transition: 0.2s;
+        width: 44px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+    }
+
+    .modal-close:hover {
+        background: #f0f7ff;
+        color: #1f6e9f;
+    }
+
+    .modal-body {
+        padding: 2rem;
+    }
+
+    .modal-footer {
+        padding: 1.5rem 2rem 2rem;
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+        border-top: 2px solid #f0f7ff;
+    }
+
+    /* View User Modal Specific */
+    .user-profile-header {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        margin-bottom: 2rem;
+        padding-bottom: 2rem;
+        border-bottom: 2px solid #f0f7ff;
+    }
+
+    .profile-avatar-large {
+        width: 100px;
+        height: 100px;
+        background: linear-gradient(135deg, #1f6e9f, #0f3d5e);
+        border-radius: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 2.5rem;
+        font-weight: 600;
+        box-shadow: 0 15px 30px -10px #1f6e9f;
+    }
+
+    .profile-info h3 {
+        font-size: 1.8rem;
+        color: #1f4662;
+        margin-bottom: 0.3rem;
+    }
+
+    .profile-info p {
+        color: #6f8fae;
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.3rem;
+    }
+
+    .stats-grid-small {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-small {
+        background: #f8fcff;
+        border-radius: 20px;
+        padding: 1.2rem;
+        text-align: center;
+    }
+
+    .stat-small-value {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #1f4662;
+    }
+
+    .stat-small-label {
+        font-size: 0.8rem;
+        color: #8aa9c5;
+    }
+
+    .recent-posts-list {
+        margin-top: 1rem;
+    }
+
+    .recent-post-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.8rem 0;
+        border-bottom: 1px solid #e2ecf6;
+    }
+
+    .recent-post-content {
+        flex: 1;
+        color: #1f4662;
+    }
+
+    .toxicity-tag {
+        padding: 0.2rem 1rem;
+        border-radius: 60px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin-left: 0.5rem;
+    }
+
+    .tox-low { background: #e0f2e5; color: #1f7a4c; }
+    .tox-medium { background: #fff3e0; color: #b87c1f; }
+    .tox-high { background: #fee9e7; color: #b53b3b; }
+
+    /* Delete Modal */
+    .delete-icon {
+        width: 80px;
+        height: 80px;
+        background: #fee9e7;
+        border-radius: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+    }
+
+    .delete-icon i {
+        font-size: 3rem;
+        color: #b53b3b;
+    }
+
+    .delete-warning {
+        background: #fff3e0;
+        color: #b87c1f;
+        padding: 1rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        margin: 1.5rem 0;
+    }
+
+    /* Toast Notification */
+    .toast-notification {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        background: white;
+        color: #1f7a4c;
+        padding: 1rem 2rem;
+        border-radius: 60px;
+        box-shadow: 0 15px 40px -15px #1d3f5c;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transform: translateY(100px);
+        opacity: 0;
+        transition: all 0.3s ease;
+        z-index: 2100;
+        border-left: 5px solid #1f7a4c;
+        font-weight: 500;
+    }
+
+    .toast-notification.active {
+        transform: translateY(0);
+        opacity: 1;
+    }
+
+    .toast-notification.error {
+        border-left-color: #b53b3b;
+        color: #b53b3b;
+    }
+
+    @media (max-width: 1200px) {
+        .stats-mini-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        .filter-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Mini Stats -->
+<div class="stats-mini-grid">
+    <div class="stat-mini-card">
+        <div class="stat-mini-icon"><i class="fas fa-users"></i></div>
+        <div class="stat-mini-value">{{ total_users }}</div>
+        <div class="stat-mini-label">Total Users</div>
+    </div>
+    <div class="stat-mini-card">
+        <div class="stat-mini-icon"><i class="fas fa-check-circle"></i></div>
+        <div class="stat-mini-value">{{ active_users }}</div>
+        <div class="stat-mini-label">Active Users</div>
+    </div>
+    <div class="stat-mini-card">
+        <div class="stat-mini-icon"><i class="fas fa-ban"></i></div>
+        <div class="stat-mini-value">{{ blocked_users }}</div>
+        <div class="stat-mini-label">Blocked Users</div>
+    </div>
+    <div class="stat-mini-card">
+        <div class="stat-mini-icon"><i class="fas fa-exclamation-triangle"></i></div>
+        <div class="stat-mini-value">{{ at_risk_users }}</div>
+        <div class="stat-mini-label">At Risk (>15 pts)</div>
+    </div>
+</div>
+
+<!-- Filter Section -->
+<div class="filter-section">
+    <div class="filter-title">
+        <i class="fas fa-filter" style="color: #1f6e9f;"></i> Filter Users
+    </div>
+    <form method="GET" action="{% url 'user_management' %}" id="filterForm">
+        <div class="filter-grid">
+            <div class="filter-group">
+                <span class="filter-label">Search</span>
+                <input type="text" name="search" class="filter-input" placeholder="Name or email..." value="{{ search_query }}">
+            </div>
+            <div class="filter-group">
+                <span class="filter-label">Status</span>
+                <select name="status" class="filter-select">
+                    <option value="">All</option>
+                    <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+                    <option value="blocked" {% if status_filter == 'blocked' %}selected{% endif %}>Blocked</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <span class="filter-label">Min Points</span>
+                <input type="number" name="points_min" class="filter-input" placeholder="0" value="{{ points_min }}">
+            </div>
+            <div class="filter-group">
+                <span class="filter-label">Max Points</span>
+                <input type="number" name="points_max" class="filter-input" placeholder="20" value="{{ points_max }}">
+            </div>
+            <div style="display: flex; gap: 0.8rem;">
+                <button type="submit" class="filter-btn">
+                    <i class="fas fa-search"></i> Apply
+                </button>
+                <a href="{% url 'user_management' %}" class="reset-btn">
+                    <i class="fas fa-times"></i> Reset
+                </a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Users Table -->
+<div class="table-card">
+    <div class="table-header">
+        <div class="table-title">
+            <i class="fas fa-list-ul" style="color: #1f6e9f;"></i> All Users
+        </div>
+        <div class="table-stats">
+            <i class="fas fa-user"></i> {{ user_data|length }} users
+        </div>
+    </div>
+
+    <table class="users-table">
+        <thead>
+            <tr>
+                <th>User</th>
+                <th>Posts</th>
+                <th>Toxic</th>
+                <th>Points</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in user_data %}
+            <tr id="user-row-{{ item.user.id }}">
+                <td>
+                    <div class="user-info-cell">
+                        <div class="user-avatar">{{ item.user.name|slice:":2"|upper }}</div>
+                        <div class="user-details">
+                            <div class="user-name">{{ item.user.name }}</div>
+                            <div class="user-email">{{ item.user.email }}</div>
+                            <div style="font-size: 0.7rem; color: #8aa9c5;">
+                                Joined: {{ item.user.created_at|date:"M d, Y" }}
+                            </div>
+                        </div>
+                    </div>
+                </td>
+                <td>{{ item.post_count }}</td>
+                <td>
+                    {% if item.toxic_post_count > 0 %}
+                    <span style="color: #b87c1f; font-weight: 600;">{{ item.toxic_post_count }}</span>
+                    {% else %}
+                    <span style="color: #8aa9c5;">0</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <span class="points-badge 
+                        {% if item.user.total_points > 15 %}points-high
+                        {% elif item.user.total_points > 10 %}points-medium
+                        {% elif item.user.total_points > 0 %}points-low
+                        {% endif %}">
+                        {{ item.user.total_points }}
+                    </span>
+                </td>
+                <td>
+                    <span class="status-badge status-{{ item.user.status }}" id="status-badge-{{ item.user.id }}">
+                        {{ item.user.status|title }}
+                    </span>
+                </td>
+                <td>
+                    <div class="action-buttons">
+                        <!-- View Button -->
+                        <button class="action-btn btn-view" onclick="viewUser({{ item.user.id }})" title="View Details">
+                            <i class="fas fa-eye"></i>
+                        </button>
+
+                        <!-- Edit Button -->
+                        <button class="action-btn btn-edit" onclick="editUser({{ item.user.id }}, '{{ item.user.name }}', '{{ item.user.email }}')" title="Edit User">
+                            <i class="fas fa-edit"></i>
+                        </button>
+
+                        <!-- Toggle Block/Active Button -->
+                        <button class="action-btn btn-toggle {% if item.user.status == 'blocked' %}blocked{% endif %}" 
+                                onclick="toggleUserStatus({{ item.user.id }})"
+                                title="{% if item.user.status == 'active' %}Block User{% else %}Activate User{% endif %}">
+                            <i class="fas {% if item.user.status == 'active' %}fa-ban{% else %}fa-check{% endif %}"></i>
+                        </button>
+
+                        <!-- Delete Button -->
+                        <button class="action-btn btn-delete" 
+                                onclick="showDeleteModal({{ item.user.id }}, '{{ item.user.name }}')"
+                                title="Delete User">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" style="text-align: center; padding: 3rem; color: #8aa9c5;">
+                    <i class="fas fa-users" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+                    <br>No users found
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- ========== VIEW USER MODAL ========== -->
+<div class="modal-overlay" id="viewUserModal">
+    <div class="modal-card large">
+        <div class="modal-header">
+            <h2><i class="fas fa-user-circle"></i> User Details</h2>
+            <button class="modal-close" onclick="closeModal('viewUserModal')"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body" id="viewUserContent">
+            <!-- Content will be loaded via AJAX -->
+            <div style="text-align: center; padding: 2rem;">
+                <i class="fas fa-spinner fa-spin" style="font-size: 2rem; color: #1f6e9f;"></i>
+                <p style="color: #8aa9c5; margin-top: 1rem;">Loading user details...</p>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="reset-btn" onclick="closeModal('viewUserModal')">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- ========== EDIT USER MODAL ========== -->
+<div class="modal-overlay" id="editUserModal">
+    <div class="modal-card small">
+        <div class="modal-header">
+            <h2><i class="fas fa-edit"></i> Edit User</h2>
+            <button class="modal-close" onclick="closeModal('editUserModal')"><i class="fas fa-times"></i></button>
+        </div>
+        <form id="editUserForm">
+            {% csrf_token %}
+            <div class="modal-body">
+                <input type="hidden" id="editUserId" name="user_id">
+                
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; color: #1f4662; font-weight: 500;">
+                        <i class="fas fa-user"></i> Full Name
+                    </label>
+                    <input type="text" id="editName" name="name" required 
+                           style="width: 100%; padding: 1rem; border: 2px solid #e2ecf6; border-radius: 18px; font-size: 1rem;">
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; color: #1f4662; font-weight: 500;">
+                        <i class="fas fa-envelope"></i> Email Address
+                    </label>
+                    <input type="email" id="editEmail" name="email" required 
+                           style="width: 100%; padding: 1rem; border: 2px solid #e2ecf6; border-radius: 18px; font-size: 1rem;">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="reset-btn" onclick="closeModal('editUserModal')">Cancel</button>
+                <button type="submit" class="filter-btn">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ========== DELETE CONFIRMATION MODAL ========== -->
+<div class="modal-overlay" id="deleteUserModal">
+    <div class="modal-card small">
+        <div class="modal-body" style="text-align: center; padding: 2rem;">
+            <div class="delete-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h3 style="color: #1f4662; font-size: 1.5rem; margin-bottom: 0.5rem;">Delete User</h3>
+            <p style="color: #6f8fae; margin-bottom: 0.5rem;">Are you sure you want to delete</p>
+            <p style="font-weight: 700; color: #1f4662; font-size: 1.2rem; margin-bottom: 1rem;" id="deleteUserName"></p>
+            
+            <div class="delete-warning">
+                <i class="fas fa-info-circle"></i> 
+                This will permanently delete the user and all their posts. This action cannot be undone.
+            </div>
+            
+            <input type="hidden" id="deleteUserId">
+            
+            <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 2rem;">
+                <button class="reset-btn" onclick="closeModal('deleteUserModal')">Cancel</button>
+                <button class="filter-btn" style="background: #b53b3b;" onclick="confirmDelete()">Delete User</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast-notification" id="toastNotification">
+    <i class="fas fa-check-circle"></i>
+    <span id="toastMessage">Success!</span>
+</div>
+
+<script>
+    // CSRF Token
+    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    // Toast Notification
+    function showToast(message, isError = false) {
+        const toast = document.getElementById('toastNotification');
+        const toastMessage = document.getElementById('toastMessage');
+        toastMessage.textContent = message;
+        
+        if (isError) {
+            toast.classList.add('error');
+        } else {
+            toast.classList.remove('error');
+        }
+        
+        toast.classList.add('active');
+        
+        setTimeout(() => {
+            toast.classList.remove('active');
+        }, 3000);
+    }
+
+    // Modal Functions
+    function openModal(modalId) {
+        document.getElementById(modalId).classList.add('active');
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).classList.remove('active');
+    }
+
+    // ===== VIEW USER =====
+    function viewUser(userId) {
+        openModal('viewUserModal');
+        
+        fetch(`/admin/user/${userId}/view/`)
+            .then(response => response.json())
+            .then(data => {
+                const content = `
+                    <div class="user-profile-header">
+                        <div class="profile-avatar-large">${data.name.slice(0,2).toUpperCase()}</div>
+                        <div class="profile-info">
+                            <h3>${data.name}</h3>
+                            <p><i class="fas fa-envelope"></i> ${data.email}</p>
+                            <p><i class="fas fa-calendar"></i> Joined: ${data.joined}</p>
+                            <p>
+                                <span class="status-badge status-${data.status}">${data.status}</span>
+                                <span class="points-badge points-${data.total_points > 15 ? 'high' : (data.total_points > 10 ? 'medium' : 'low')}" style="margin-left: 0.5rem;">
+                                    ${data.total_points} points
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-grid-small">
+                        <div class="stat-small">
+                            <div class="stat-small-value">${data.total_posts}</div>
+                            <div class="stat-small-label">Total Posts</div>
+                        </div>
+                        <div class="stat-small">
+                            <div class="stat-small-value">${data.low_toxicity}</div>
+                            <div class="stat-small-label">Low Toxicity</div>
+                        </div>
+                        <div class="stat-small">
+                            <div class="stat-small-value">${data.medium_toxicity}</div>
+                            <div class="stat-small-label">Medium Toxicity</div>
+                        </div>
+                        <div class="stat-small">
+                            <div class="stat-small-value">${data.high_toxicity}</div>
+                            <div class="stat-small-label">High Toxicity</div>
+                        </div>
+                        <div class="stat-small">
+                            <div class="stat-small-value">${data.recent_posts.length}</div>
+                            <div class="stat-small-label">Recent Posts</div>
+                        </div>
+                        <div class="stat-small">
+                            <div class="stat-small-value">${data.recent_logs.length}</div>
+                            <div class="stat-small-label">Recent Activity</div>
+                        </div>
+                    </div>
+                    
+                    <h4 style="color: #1f4662; margin: 1.5rem 0 1rem;">
+                        <i class="fas fa-file-alt"></i> Recent Posts
+                    </h4>
+                    <div class="recent-posts-list">
+                        ${data.recent_posts.map(post => `
+                            <div class="recent-post-item">
+                                <div class="recent-post-content">
+                                    ${post.content}
+                                    ${post.has_image ? '<i class="fas fa-image" style="margin-left: 0.3rem; color: #1f6e9f;"></i>' : ''}
+                                </div>
+                                <div>
+                                    <span class="toxicity-tag tox-${post.toxicity_level}">${post.toxicity_level}</span>
+                                    <span style="margin-left: 0.5rem; font-weight: 600;">+${post.points}</span>
+                                </div>
+                            </div>
+                        `).join('')}
+                        ${data.recent_posts.length === 0 ? '<p style="color: #8aa9c5;">No posts yet</p>' : ''}
+                    </div>
+                    
+                    <h4 style="color: #1f4662; margin: 1.5rem 0 1rem;">
+                        <i class="fas fa-history"></i> Recent Activity
+                    </h4>
+                    <div class="recent-posts-list">
+                        ${data.recent_logs.map(log => `
+                            <div class="recent-post-item">
+                                <div>
+                                    <span class="toxicity-tag tox-${log.level}">${log.level}</span>
+                                </div>
+                                <div>+${log.points} points</div>
+                                <div style="color: #8aa9c5;">${log.created_at}</div>
+                            </div>
+                        `).join('')}
+                        ${data.recent_logs.length === 0 ? '<p style="color: #8aa9c5;">No activity logs</p>' : ''}
+                    </div>
+                `;
+                
+                document.getElementById('viewUserContent').innerHTML = content;
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.getElementById('viewUserContent').innerHTML = '<p style="color: #b53b3b; text-align: center;">Error loading user details.</p>';
+            });
+    }
+
+    // ===== EDIT USER =====
+    function editUser(userId, name, email) {
+        document.getElementById('editUserId').value = userId;
+        document.getElementById('editName').value = name;
+        document.getElementById('editEmail').value = email;
+        openModal('editUserModal');
+    }
+
+    document.getElementById('editUserForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const userId = document.getElementById('editUserId').value;
+        const formData = new FormData(this);
+        
+        fetch(`/admin/user/${userId}/edit/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken
+            },
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                closeModal('editUserModal');
+                showToast(data.message);
+                
+                // Update user info in the table
+                const userRow = document.getElementById(`user-row-${userId}`);
+                if (userRow) {
+                    const userCell = userRow.querySelector('.user-name');
+                    const emailCell = userRow.querySelector('.user-email');
+                    if (userCell) userCell.textContent = data.user.name;
+                    if (emailCell) emailCell.textContent = data.user.email;
+                    
+                    // Update avatar
+                    const avatar = userRow.querySelector('.user-avatar');
+                    if (avatar) avatar.textContent = data.user.name.slice(0,2).toUpperCase();
+                }
+            } else {
+                showToast(data.error || 'Error updating user', true);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast('An error occurred', true);
+        });
+    });
+
+    // ===== TOGGLE USER STATUS =====
+    function toggleUserStatus(userId) {
+        fetch(`/admin/user/${userId}/toggle-block/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken,
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showToast(data.message);
+                
+                // Update status badge
+                const statusBadge = document.getElementById(`status-badge-${userId}`);
+                if (statusBadge) {
+                    statusBadge.textContent = data.status.charAt(0).toUpperCase() + data.status.slice(1);
+                    statusBadge.className = `status-badge status-${data.status}`;
+                }
+                
+                // Update toggle button
+                const toggleBtn = event.target.closest('button');
+                if (toggleBtn) {
+                    if (data.status === 'active') {
+                        toggleBtn.innerHTML = '<i class="fas fa-ban"></i>';
+                        toggleBtn.classList.remove('blocked');
+                        toggleBtn.title = 'Block User';
+                    } else {
+                        toggleBtn.innerHTML = '<i class="fas fa-check"></i>';
+                        toggleBtn.classList.add('blocked');
+                        toggleBtn.title = 'Activate User';
+                    }
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast('An error occurred', true);
+        });
+    }
+
+    // ===== DELETE USER =====
+    function showDeleteModal(userId, userName) {
+        document.getElementById('deleteUserId').value = userId;
+        document.getElementById('deleteUserName').textContent = userName;
+        openModal('deleteUserModal');
+    }
+
+    function confirmDelete() {
+        const userId = document.getElementById('deleteUserId').value;
+        
+        fetch(`/admin/user/${userId}/delete/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken,
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                closeModal('deleteUserModal');
+                showToast(data.message);
+                
+                // Remove user row from table
+                const userRow = document.getElementById(`user-row-${userId}`);
+                if (userRow) {
+                    userRow.remove();
+                }
+            } else {
+                showToast('Error deleting user', true);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast('An error occurred', true);
+        });
+    }
+
+    // Close modals when clicking outside
+    window.onclick = function(event) {
+        if (event.target.classList.contains('modal-overlay')) {
+            event.target.classList.remove('active');
+        }
+    }
+</script>
+{% endblock %}

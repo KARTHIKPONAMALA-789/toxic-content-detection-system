@@ -1,0 +1,515 @@
+{% extends "base.html" %}
+
+{% block title %}Account Status{% endblock %}
+
+{% block page_title %}Account Status{% endblock %}
+
+{% block extra_css %}
+<style>
+    .status-container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    /* Overview Cards */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 28px;
+        padding: 1.8rem;
+        box-shadow: 0 15px 35px -20px #1d3f5c;
+        border: 1px solid rgba(31, 110, 159, 0.08);
+        transition: transform 0.2s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 20px 40px -15px #1f6e9f;
+    }
+
+    .stat-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .icon-blue { background: #e5f0fa; color: #1f6e9f; }
+    .icon-green { background: #e0f2e5; color: #1f7a4c; }
+    .icon-red { background: #fee9e7; color: #b53b3b; }
+    .icon-orange { background: #fff3e0; color: #b87c1f; }
+
+    .stat-value {
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: #1f4662;
+        line-height: 1;
+    }
+
+    .stat-label {
+        color: #8aa9c5;
+        font-size: 0.9rem;
+    }
+
+    /* Chart Cards */
+    .chart-card {
+        background: white;
+        border-radius: 28px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 15px 35px -20px #1d3f5c;
+        border: 1px solid rgba(31, 110, 159, 0.08);
+    }
+
+    .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    .chart-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #1f4662;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .chart-title i {
+        color: #1f6e9f;
+    }
+
+    .chart-period {
+        background: #f0f7ff;
+        padding: 0.4rem 1.2rem;
+        border-radius: 60px;
+        font-size: 0.85rem;
+        color: #1f6e9f;
+        font-weight: 500;
+    }
+
+    /* Bar Chart */
+    .chart-container {
+        height: 250px;
+        display: flex;
+        align-items: flex-end;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .chart-bar {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .bar {
+        width: 100%;
+        background: linear-gradient(180deg, #1f6e9f, #15527a);
+        border-radius: 12px 12px 6px 6px;
+        transition: height 0.3s ease;
+        min-height: 4px;
+    }
+
+    .bar-label {
+        font-size: 0.8rem;
+        color: #8aa9c5;
+        transform: rotate(-45deg);
+        white-space: nowrap;
+    }
+
+    /* Distribution Grid */
+    .distribution-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 1rem;
+        margin-top: 1.5rem;
+    }
+
+    .dist-item {
+        text-align: center;
+        padding: 1.2rem;
+        background: #f8fcff;
+        border-radius: 20px;
+        border: 1px solid #e2ecf6;
+    }
+
+    .dist-range {
+        font-weight: 600;
+        color: #1f4662;
+        margin-bottom: 0.5rem;
+    }
+
+    .dist-count {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1f6e9f;
+        line-height: 1;
+    }
+
+    .dist-label {
+        font-size: 0.8rem;
+        color: #8aa9c5;
+    }
+
+    /* Tables */
+    .table-card {
+        background: white;
+        border-radius: 28px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 15px 35px -20px #1d3f5c;
+        border: 1px solid rgba(31, 110, 159, 0.08);
+    }
+
+    .table-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .table-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #1f4662;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .table-title i {
+        color: #1f6e9f;
+    }
+
+    .status-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .status-table th {
+        text-align: left;
+        padding: 1rem 0.5rem;
+        color: #8aa9c5;
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        border-bottom: 2px solid #e2ecf6;
+    }
+
+    .status-table td {
+        padding: 1.2rem 0.5rem;
+        border-bottom: 1px solid #e2ecf6;
+        color: #1f4662;
+        vertical-align: middle;
+    }
+
+    .user-info {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+    }
+
+    .user-avatar {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #f0f7ff, #e5f0fa);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #1f6e9f;
+        font-weight: 600;
+    }
+
+    .status-badge {
+        padding: 0.3rem 1.2rem;
+        border-radius: 60px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .status-active {
+        background: #e0f2e5;
+        color: #1f7a4c;
+    }
+
+    .status-blocked {
+        background: #fee9e7;
+        color: #b53b3b;
+    }
+
+    .points-badge {
+        padding: 0.3rem 1rem;
+        border-radius: 60px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .points-low { background: #e0f2e5; color: #1f7a4c; }
+    .points-medium { background: #fff3e0; color: #b87c1f; }
+    .points-high { background: #fee9e7; color: #b53b3b; }
+
+    .action-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        border: none;
+        cursor: pointer;
+        transition: 0.2s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        margin-right: 0.3rem;
+    }
+
+    .btn-view {
+        background: #f0f7ff;
+        color: #1f6e9f;
+        text-decoration: none;
+    }
+
+    .btn-view:hover {
+        background: #1f6e9f;
+        color: white;
+    }
+
+    .btn-toggle {
+        background: #f0f7ff;
+        color: #1f6e9f;
+    }
+
+    .btn-toggle.blocked {
+        background: #fee9e7;
+        color: #b53b3b;
+    }
+
+    .btn-toggle:hover {
+        background: #1f6e9f;
+        color: white;
+    }
+
+    .btn-toggle.blocked:hover {
+        background: #b53b3b;
+        color: white;
+    }
+
+    @media (max-width: 992px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        .distribution-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+        .distribution-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="status-container">
+    <!-- Overview Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-header">
+                <div class="stat-icon icon-blue">
+                    <i class="fas fa-users"></i>
+                </div>
+            </div>
+            <div class="stat-value">{{ total_users }}</div>
+            <div class="stat-label">Total Users</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-header">
+                <div class="stat-icon icon-green">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+            </div>
+            <div class="stat-value">{{ active_users }}</div>
+            <div class="stat-label">Active Users</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-header">
+                <div class="stat-icon icon-red">
+                    <i class="fas fa-ban"></i>
+                </div>
+            </div>
+            <div class="stat-value">{{ blocked_users }}</div>
+            <div class="stat-label">Blocked Users</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-header">
+                <div class="stat-icon icon-orange">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+            </div>
+            <div class="stat-value">{{ at_risk_users }}</div>
+            <div class="stat-label">At Risk (>15 pts)</div>
+        </div>
+    </div>
+
+    <!-- Monthly Registrations Chart -->
+    <div class="chart-card">
+        <div class="chart-header">
+            <div class="chart-title">
+                <i class="fas fa-chart-line"></i>
+                Monthly Registrations
+            </div>
+            <span class="chart-period">Last 6 Months</span>
+        </div>
+
+        <div class="chart-container">
+            {% for label in monthly_labels|safe %}
+            <div class="chart-bar">
+                {% with index=forloop.counter0 %}
+                <div class="bar" style="height: {% widthratio monthly_data|slice:index|first 10 100 %}px;"></div>
+                {% endwith %}
+                <div class="bar-label">{{ label }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Point Distribution -->
+    <div class="chart-card">
+        <div class="chart-header">
+            <div class="chart-title">
+                <i class="fas fa-chart-pie"></i>
+                Point Distribution
+            </div>
+            <span class="chart-period">All Users</span>
+        </div>
+
+        <div class="distribution-grid">
+            <div class="dist-item">
+                <div class="dist-range">0-5 pts</div>
+                <div class="dist-count">{{ point_distribution.0_5 }}</div>
+                <div class="dist-label">users</div>
+            </div>
+            <div class="dist-item">
+                <div class="dist-range">6-10 pts</div>
+                <div class="dist-count">{{ point_distribution.6_10 }}</div>
+                <div class="dist-label">users</div>
+            </div>
+            <div class="dist-item">
+                <div class="dist-range">11-15 pts</div>
+                <div class="dist-count">{{ point_distribution.11_15 }}</div>
+                <div class="dist-label">users</div>
+            </div>
+            <div class="dist-item">
+                <div class="dist-range">16-20 pts</div>
+                <div class="dist-count">{{ point_distribution.16_20 }}</div>
+                <div class="dist-label">users</div>
+            </div>
+            <div class="dist-item">
+                <div class="dist-range">20+ pts</div>
+                <div class="dist-count">{{ point_distribution.20_plus }}</div>
+                <div class="dist-label">Blocked</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Users Table -->
+    <div class="table-card">
+        <div class="table-header">
+            <div class="table-title">
+                <i class="fas fa-list"></i>
+                All Users
+            </div>
+            <span class="chart-period">{{ user_data|length }} users</span>
+        </div>
+
+        <table class="status-table">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Posts</th>
+                    <th>Safe</th>
+                    <th>Toxic</th>
+                    <th>Points</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in user_data %}
+                <tr>
+                    <td>
+                        <div class="user-info">
+                            <div class="user-avatar">{{ item.user.name|slice:":2"|upper }}</div>
+                            <div>
+                                <div style="font-weight: 600;">{{ item.user.name }}</div>
+                                <div style="font-size: 0.8rem; color: #8aa9c5;">{{ item.user.email }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ item.post_count }}</td>
+                    <td>{{ item.safe_post_count }}</td>
+                    <td>{{ item.toxic_post_count }}</td>
+                    <td>
+                        <span class="points-badge 
+                            {% if item.user.total_points > 15 %}points-high
+                            {% elif item.user.total_points > 10 %}points-medium
+                            {% else %}points-low
+                            {% endif %}">
+                            {{ item.user.total_points }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="status-badge status-{{ item.user.status }}" id="status-{{ item.user.id }}">
+                            {{ item.user.status|title }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{% url 'user_management' %}?search={{ item.user.email }}" class="action-btn btn-view" title="View Details">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 2rem; color: #8aa9c5;">
+                        No users found
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

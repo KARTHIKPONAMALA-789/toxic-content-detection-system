@@ -1,0 +1,1006 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block page_title %}My Profile{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    /* Profile Header */
+    .profile-header {
+        background: white;
+        border-radius: 32px;
+        padding: 2.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 15px 35px -20px #1d3f5c;
+        border: 1px solid rgba(31, 110, 159, 0.08);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .profile-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -20%;
+        width: 300px;
+        height: 300px;
+        background: linear-gradient(135deg, #1f6e9f 0%, #0f3d5e 100%);
+        border-radius: 50%;
+        opacity: 0.1;
+    }
+
+    .profile-cover {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 2.5rem;
+        flex-wrap: wrap;
+    }
+
+    /* 🔴 UPDATED: Profile Image with Hover Effect */
+    .profile-image-container {
+        position: relative;
+        width: 120px;
+        height: 120px;
+    }
+
+    .profile-avatar-large {
+        width: 120px;
+        height: 120px;
+        border-radius: 60px;
+        object-fit: cover;
+        border: 4px solid white;
+        box-shadow: 0 15px 30px -10px #1f6e9f;
+        background: linear-gradient(135deg, #1f6e9f, #0f3d5e);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 3rem;
+        font-weight: 600;
+    }
+
+    .profile-avatar-large.initials {
+        background: linear-gradient(135deg, #1f6e9f, #0f3d5e);
+    }
+
+    .profile-avatar-large img {
+        width: 100%;
+        height: 100%;
+        border-radius: 60px;
+        object-fit: cover;
+    }
+
+    .profile-info {
+        flex: 1;
+    }
+
+    .profile-name {
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: #1f4662;
+        margin-bottom: 0.3rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .profile-badge {
+        background: {% if is_blocked %}#fee9e7{% else %}#e0f2e5{% endif %};
+        color: {% if is_blocked %}#b53b3b{% else %}#1f7a4c{% endif %};
+        padding: 0.3rem 1.2rem;
+        border-radius: 60px;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .profile-email {
+        color: #6f8fae;
+        font-size: 1.1rem;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .profile-meta {
+        display: flex;
+        gap: 2rem;
+        margin-top: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .profile-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #1f4662;
+    }
+
+    .profile-meta-item i {
+        color: #1f6e9f;
+        width: 20px;
+    }
+
+    .edit-profile-btn {
+        background: white;
+        border: 2px solid #1f6e9f;
+        color: #1f6e9f;
+        padding: 0.8rem 2rem;
+        border-radius: 60px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .edit-profile-btn:hover {
+        background: #1f6e9f;
+        color: white;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 24px;
+        padding: 1.5rem;
+        border: 1px solid rgba(31, 110, 159, 0.08);
+        transition: transform 0.2s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 30px -15px #1f6e9f;
+    }
+
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .stat-icon.blue { background: #e5f0fa; color: #1f6e9f; }
+    .stat-icon.green { background: #e0f2e5; color: #1f7a4c; }
+    .stat-icon.orange { background: #fff3e0; color: #b87c1f; }
+    .stat-icon.red { background: #fee9e7; color: #b53b3b; }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1f4662;
+        margin-bottom: 0.2rem;
+    }
+
+    .stat-label {
+        font-size: 0.9rem;
+        color: #8aa9c5;
+    }
+
+    /* Content Grid */
+    .content-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+    }
+
+    /* Info Card */
+    .info-card {
+        background: white;
+        border-radius: 28px;
+        padding: 2rem;
+        box-shadow: 0 15px 35px -20px #1d3f5c;
+        border: 1px solid rgba(31, 110, 159, 0.08);
+    }
+
+    .card-header {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .card-header i {
+        font-size: 1.5rem;
+        color: #1f6e9f;
+        background: #f0f7ff;
+        padding: 0.8rem;
+        border-radius: 16px;
+    }
+
+    .card-header h3 {
+        color: #1f4662;
+        font-size: 1.2rem;
+        font-weight: 600;
+    }
+
+    .info-row {
+        display: flex;
+        padding: 1rem 0;
+        border-bottom: 1px solid #e2ecf6;
+    }
+
+    .info-row:last-child {
+        border-bottom: none;
+    }
+
+    .info-label {
+        width: 120px;
+        color: #8aa9c5;
+        font-weight: 500;
+    }
+
+    .info-value {
+        flex: 1;
+        color: #1f4662;
+        font-weight: 500;
+    }
+
+    .info-value i {
+        color: #ffb347;
+        margin-right: 0.3rem;
+    }
+
+    /* Toxicity Breakdown */
+    .toxicity-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.8rem 0;
+        border-bottom: 1px solid #e2ecf6;
+    }
+
+    .toxicity-item:last-child {
+        border-bottom: none;
+    }
+
+    .toxicity-color {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+    }
+
+    .color-green { background: #4CAF50; }
+    .color-orange { background: #ff9800; }
+    .color-red { background: #f44336; }
+    .color-blue { background: #1f6e9f; }
+
+    .toxicity-label {
+        flex: 1;
+        color: #1f4662;
+    }
+
+    .toxicity-count {
+        font-weight: 600;
+        color: #1f4662;
+        margin-right: 1rem;
+    }
+
+    .toxicity-percent {
+        color: #8aa9c5;
+        min-width: 50px;
+        text-align: right;
+    }
+
+    /* Recent Posts */
+    .recent-post-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem 0;
+        border-bottom: 1px solid #e2ecf6;
+    }
+
+    .recent-post-item:last-child {
+        border-bottom: none;
+    }
+
+    .recent-post-icon {
+        width: 40px;
+        height: 40px;
+        background: #f0f7ff;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #1f6e9f;
+    }
+
+    .recent-post-content {
+        flex: 1;
+    }
+
+    .recent-post-text {
+        color: #1f4662;
+        font-weight: 500;
+        margin-bottom: 0.2rem;
+    }
+
+    .recent-post-meta {
+        display: flex;
+        gap: 1rem;
+        font-size: 0.8rem;
+        color: #8aa9c5;
+    }
+
+    .toxicity-tag {
+        padding: 0.2rem 0.8rem;
+        border-radius: 60px;
+        font-size: 0.7rem;
+        font-weight: 600;
+    }
+
+    .tox-tag-low { background: #e0f2e5; color: #1f7a4c; }
+    .tox-tag-medium { background: #fff3e0; color: #b87c1f; }
+    .tox-tag-high { background: #fee9e7; color: #b53b3b; }
+    .tox-tag-safe { background: #e5f0fa; color: #1f6e9f; }
+
+    /* 🔴 UPDATED: Edit Modal with Image Upload */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 20, 40, 0.7);
+        backdrop-filter: blur(8px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 2000;
+    }
+
+    .modal-overlay.active {
+        display: flex;
+    }
+
+    .modal-card {
+        background: white;
+        border-radius: 32px;
+        width: 90%;
+        max-width: 500px;
+        max-height: 90vh;
+        overflow-y: auto;
+        padding: 2rem;
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    .modal-header h2 {
+        font-size: 1.5rem;
+        color: #1f4662;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 2rem;
+        cursor: pointer;
+        color: #8aa9c5;
+    }
+
+    /* 🔴 NEW: Image Upload Section in Modal */
+    .modal-image-section {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding-bottom: 2rem;
+        border-bottom: 2px solid #f0f7ff;
+    }
+
+    .modal-profile-image {
+        position: relative;
+        width: 100px;
+        height: 100px;
+        margin-bottom: 1rem;
+    }
+
+    .modal-profile-img {
+        width: 100px;
+        height: 100px;
+        border-radius: 50px;
+        object-fit: cover;
+        border: 3px solid white;
+        box-shadow: 0 10px 20px -8px #1f6e9f;
+        background: linear-gradient(135deg, #1f6e9f, #0f3d5e);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 2.5rem;
+        font-weight: 600;
+    }
+
+    .modal-image-upload {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .image-upload-btn {
+        background: #f0f7ff;
+        color: #1f6e9f;
+        padding: 0.6rem 1.5rem;
+        border-radius: 40px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        cursor: pointer;
+        border: 2px solid #e2ecf6;
+        transition: 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .image-upload-btn:hover {
+        background: #1f6e9f;
+        color: white;
+        border-color: #1f6e9f;
+    }
+
+    .image-upload-hint {
+        font-size: 0.7rem;
+        color: #8aa9c5;
+    }
+
+    #imageUpload {
+        display: none;
+    }
+
+    .image-preview {
+        max-width: 100%;
+        max-height: 100px;
+        border-radius: 8px;
+        margin-top: 0.5rem;
+        display: none;
+    }
+
+    .image-preview.active {
+        display: block;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: #1f4662;
+        font-weight: 500;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 1rem;
+        border: 2px solid #e2ecf6;
+        border-radius: 16px;
+        font-size: 1rem;
+        transition: 0.2s;
+    }
+
+    .form-group input:focus {
+        outline: none;
+        border-color: #1f6e9f;
+    }
+
+    .modal-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .modal-btn {
+        flex: 1;
+        padding: 1rem;
+        border-radius: 40px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+        border: none;
+    }
+
+    .btn-save {
+        background: #1f6e9f;
+        color: white;
+    }
+
+    .btn-save:hover {
+        background: #15527a;
+    }
+
+    .btn-cancel {
+        background: white;
+        border: 2px solid #e2ecf6;
+        color: #6f8fae;
+    }
+
+    .btn-cancel:hover {
+        border-color: #1f6e9f;
+        color: #1f6e9f;
+    }
+
+    .error-message {
+        background: #fee9e7;
+        color: #b53b3b;
+        padding: 0.8rem;
+        border-radius: 12px;
+        margin-bottom: 1rem;
+        display: none;
+    }
+
+    /* Toast */
+    .toast-notification {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        background: white;
+        color: #1f7a4c;
+        padding: 1rem 2rem;
+        border-radius: 60px;
+        box-shadow: 0 15px 40px -15px #1d3f5c;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transform: translateY(100px);
+        opacity: 0;
+        transition: all 0.3s ease;
+        z-index: 2100;
+        border-left: 5px solid #1f7a4c;
+        font-weight: 500;
+    }
+
+    .toast-notification.active {
+        transform: translateY(0);
+        opacity: 1;
+    }
+
+    .toast-notification.error {
+        border-left-color: #b53b3b;
+        color: #b53b3b;
+    }
+
+    @media (max-width: 992px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        .content-grid {
+            grid-template-columns: 1fr;
+        }
+        .profile-cover {
+            flex-direction: column;
+            text-align: center;
+        }
+        .profile-meta {
+            justify-content: center;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- CSRF Token for AJAX -->
+{% csrf_token %}
+
+<div class="profile-container">
+    <!-- Profile Header -->
+    <div class="profile-header">
+        <div class="profile-cover">
+            <div class="profile-image-container">
+                {% if user.profile_image %}
+                    <img src="{{ user.profile_image.url }}" class="profile-avatar-large" alt="{{ user.name }}">
+                {% else %}
+                    <div class="profile-avatar-large initials">
+                        {{ user.name|slice:":1"|upper }}
+                    </div>
+                {% endif %}
+            </div>
+            <div class="profile-info">
+                <div class="profile-name">
+                    {{ user.name }}
+                    <span class="profile-badge">
+                        <i class="fas {% if is_blocked %}fa-ban{% else %}fa-check-circle{% endif %}"></i>
+                        {{ user.status|title }}
+                    </span>
+                </div>
+                <div class="profile-email">
+                    <i class="fas fa-envelope"></i> {{ user.email }}
+                </div>
+                <div class="profile-meta">
+                    <div class="profile-meta-item">
+                        <i class="fas fa-calendar-alt"></i> Member since {{ member_since }}
+                    </div>
+                    <div class="profile-meta-item">
+                        <i class="fas fa-file-alt"></i> {{ total_posts }} posts
+                    </div>
+                    <div class="profile-meta-item">
+                        <i class="fas fa-shield-alt"></i> {{ user.total_points }}/20 points
+                    </div>
+                </div>
+            </div>
+            <button class="edit-profile-btn" onclick="openEditModal()">
+                <i class="fas fa-edit"></i> Edit Profile
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon blue">
+                <i class="fas fa-file-alt"></i>
+            </div>
+            <div class="stat-value">{{ total_posts }}</div>
+            <div class="stat-label">Total Posts</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon green">
+                <i class="fas fa-smile"></i>
+            </div>
+            <div class="stat-value">{{ safe_count }}</div>
+            <div class="stat-label">Safe Posts</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon orange">
+                <i class="fas fa-meh"></i>
+            </div>
+            <div class="stat-value">{{ low_count|add:medium_count }}</div>
+            <div class="stat-label">Flagged Posts</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon red">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="stat-value">{{ high_count }}</div>
+            <div class="stat-label">High Toxicity</div>
+        </div>
+    </div>
+
+    <!-- Content Grid -->
+    <div class="content-grid">
+        <!-- Account Information -->
+        <div class="info-card">
+            <div class="card-header">
+                <i class="fas fa-user-circle"></i>
+                <h3>Account Information</h3>
+            </div>
+            
+            <div class="info-row">
+                <span class="info-label">Full Name</span>
+                <span class="info-value">{{ user.name }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Email Address</span>
+                <span class="info-value">{{ user.email }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Account Status</span>
+                <span class="info-value">
+                    <i class="fas {% if is_blocked %}fa-ban{% else %}fa-check-circle{% endif %}" 
+                       style="color: {% if is_blocked %}#b53b3b{% else %}#1f7a4c{% endif %};"></i>
+                    {{ user.status|title }}
+                </span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Member Since</span>
+                <span class="info-value">{{ member_since }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Last Login</span>
+                <span class="info-value">Today</span>
+            </div>
+        </div>
+
+        <!-- Toxicity Breakdown -->
+        <div class="info-card">
+            <div class="card-header">
+                <i class="fas fa-chart-pie"></i>
+                <h3>Toxicity Breakdown</h3>
+            </div>
+            
+            <div class="toxicity-item">
+                <span class="toxicity-color color-blue"></span>
+                <span class="toxicity-label">Safe Posts</span>
+                <span class="toxicity-count">{{ safe_count }}</span>
+                <span class="toxicity-percent">
+                    {% if total_posts > 0 %}
+                        {% widthratio safe_count total_posts 100 %}%
+                    {% else %}
+                        0%
+                    {% endif %}
+                </span>
+            </div>
+            <div class="toxicity-item">
+                <span class="toxicity-color color-green"></span>
+                <span class="toxicity-label">Low Toxicity</span>
+                <span class="toxicity-count">{{ low_count }}</span>
+                <span class="toxicity-percent">{% widthratio low_count total_posts 100 %}%</span>
+            </div>
+            <div class="toxicity-item">
+                <span class="toxicity-color color-orange"></span>
+                <span class="toxicity-label">Medium Toxicity</span>
+                <span class="toxicity-count">{{ medium_count }}</span>
+                <span class="toxicity-percent">{% widthratio medium_count total_posts 100 %}%</span>
+            </div>
+            <div class="toxicity-item">
+                <span class="toxicity-color color-red"></span>
+                <span class="toxicity-label">High Toxicity</span>
+                <span class="toxicity-count">{{ high_count }}</span>
+                <span class="toxicity-percent">{% widthratio high_count total_posts 100 %}%</span>
+            </div>
+            
+            <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #e2ecf6;">
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: #1f4662; font-weight: 600;">Total Points:</span>
+                    <span style="color: #1f6e9f; font-weight: 700;">{{ user.total_points }}/20</span>
+                </div>
+                <div style="margin-top: 0.5rem; color: #8aa9c5; font-size: 0.9rem;">
+                    <i class="fas fa-info-circle"></i> 
+                    {{ points_remaining }} points remaining until block
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Posts -->
+    <div class="info-card" style="margin-top: 1.5rem;">
+        <div class="card-header">
+            <i class="fas fa-history"></i>
+            <h3>Recent Posts</h3>
+            <a href="{% url 'my_posts' %}" style="margin-left: auto; color: #1f6e9f; text-decoration: none;">
+                View All <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+
+        {% for post in recent_posts %}
+        <div class="recent-post-item">
+            <div class="recent-post-icon">
+                <i class="fas fa-file-alt"></i>
+            </div>
+            <div class="recent-post-content">
+                <div class="recent-post-text">{{ post.text_content|truncatechars:50 }}</div>
+                <div class="recent-post-meta">
+                    <span><i class="far fa-clock"></i> {{ post.created_at|timesince }} ago</span>
+                    <span class="toxicity-tag tox-tag-{{ post.toxicity_level }}">
+                        {{ post.get_toxicity_level_display }}
+                    </span>
+                    <span>+{{ post.points }} pts</span>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div style="text-align: center; padding: 2rem; color: #8aa9c5;">
+            <i class="fas fa-file-alt" style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+            <br>No posts yet
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- 🔴 UPDATED: Edit Profile Modal with Image Upload -->
+<div class="modal-overlay" id="editProfileModal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h2><i class="fas fa-user-edit"></i> Edit Profile</h2>
+            <button class="modal-close" onclick="closeEditModal()"><i class="fas fa-times"></i></button>
+        </div>
+
+        <div id="editError" class="error-message"></div>
+
+        <!-- Image Upload Section -->
+        <div class="modal-image-section">
+            <div class="modal-profile-image">
+                {% if user.profile_image %}
+                    <img src="{{ user.profile_image.url }}" class="modal-profile-img" id="modalProfileImg" alt="{{ user.name }}">
+                {% else %}
+                    <div class="modal-profile-img" id="modalProfileImg">
+                        {{ user.name|slice:":1"|upper }}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="modal-image-upload">
+                <label for="imageUpload" class="image-upload-btn">
+                    <i class="fas fa-camera"></i> Change Profile Photo
+                </label>
+                <input type="file" id="imageUpload" accept="image/*">
+                <span class="image-upload-hint">Max size: 5MB (JPG, PNG, GIF)</span>
+                <img id="imagePreview" class="image-preview" src="#" alt="Preview">
+            </div>
+        </div>
+
+        <form id="editProfileForm">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" name="name" value="{{ user.name }}" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" value="{{ user.email }}" required>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="modal-btn btn-cancel" onclick="closeEditModal()">Cancel</button>
+                <button type="submit" class="modal-btn btn-save">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast-notification" id="toastNotification">
+    <i class="fas fa-check-circle"></i>
+    <span id="toastMessage">Profile updated successfully!</span>
+</div>
+
+<script>
+    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    function showToast(message, isError = false) {
+        const toast = document.getElementById('toastNotification');
+        const toastMessage = document.getElementById('toastMessage');
+        
+        toastMessage.textContent = message;
+        
+        if (isError) {
+            toast.classList.add('error');
+        } else {
+            toast.classList.remove('error');
+        }
+        
+        toast.classList.add('active');
+        
+        setTimeout(() => {
+            toast.classList.remove('active');
+        }, 3000);
+    }
+
+    // 🔴 NEW: Image Upload Preview
+    document.getElementById('imageUpload').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        
+        if (!file) return;
+        
+        // Validate file size
+        if (file.size > 5 * 1024 * 1024) {
+            showToast('Image size must be less than 5MB', true);
+            this.value = '';
+            return;
+        }
+        
+        // Validate file type
+        if (!file.type.startsWith('image/')) {
+            showToast('Please upload a valid image file', true);
+            this.value = '';
+            return;
+        }
+        
+        // Show preview
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const preview = document.getElementById('imagePreview');
+            const modalImg = document.getElementById('modalProfileImg');
+            
+            preview.src = e.target.result;
+            preview.classList.add('active');
+            
+            // Also update modal image preview
+            if (modalImg.tagName === 'IMG') {
+                modalImg.src = e.target.result;
+            } else {
+                // If it's a div with text, replace with img
+                const newImg = document.createElement('img');
+                newImg.src = e.target.result;
+                newImg.className = 'modal-profile-img';
+                newImg.id = 'modalProfileImg';
+                modalImg.parentNode.replaceChild(newImg, modalImg);
+            }
+        };
+        reader.readAsDataURL(file);
+    });
+
+    // Edit Modal Functions
+    function openEditModal() {
+        document.getElementById('editProfileModal').classList.add('active');
+        document.getElementById('editError').style.display = 'none';
+        document.getElementById('imagePreview').classList.remove('active');
+    }
+
+    function closeEditModal() {
+        document.getElementById('editProfileModal').classList.remove('active');
+    }
+
+    // Handle Edit Form Submission
+    document.getElementById('editProfileForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(this);
+        const imageFile = document.getElementById('imageUpload').files[0];
+        
+        // Add image to form data if selected
+        if (imageFile) {
+            formData.append('image', imageFile);
+        }
+        
+        fetch('/profile/edit/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken
+            },
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                closeEditModal();
+                showToast(data.message);
+                
+                // Update profile info on page
+                setTimeout(() => {
+                    location.reload();
+                }, 1500);
+            } else {
+                const errorDiv = document.getElementById('editError');
+                errorDiv.textContent = data.error;
+                errorDiv.style.display = 'block';
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast('An error occurred', true);
+        });
+    });
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        const modal = document.getElementById('editProfileModal');
+        if (event.target === modal) {
+            modal.classList.remove('active');
+        }
+    }
+
+    // Close modal with Escape key
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            document.getElementById('editProfileModal').classList.remove('active');
+        }
+    });
+</script>
+{% endblock %}

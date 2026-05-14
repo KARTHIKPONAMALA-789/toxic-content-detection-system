@@ -1,0 +1,655 @@
+{% extends "base.html" %}
+
+{% block title %}User Dashboard{% endblock %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Welcome Banner */
+    .welcome-banner {
+        background: linear-gradient(135deg, #1f6e9f 0%, #0f3d5e 100%);
+        border-radius: 32px;
+        padding: 2.5rem;
+        margin-bottom: 2rem;
+        color: white;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 20px 40px -15px #1f6e9f;
+    }
+
+    .welcome-banner::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -20%;
+        width: 300px;
+        height: 300px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        transform: rotate(25deg);
+    }
+
+    .welcome-banner::after {
+        content: '';
+        position: absolute;
+        bottom: -30%;
+        left: -10%;
+        width: 250px;
+        height: 250px;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 50%;
+    }
+
+    .welcome-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .welcome-title {
+        font-size: 2.2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .welcome-subtitle {
+        font-size: 1rem;
+        opacity: 0.9;
+        margin-bottom: 1.5rem;
+    }
+
+    .welcome-stats {
+        display: flex;
+        gap: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .welcome-stat {
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 60px;
+        padding: 0.5rem 1.5rem;
+        backdrop-filter: blur(5px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    /* Toxicity Score Card */
+    .toxicity-score-card {
+        background: linear-gradient(145deg, #ffffff, #f8fcff);
+        border-radius: 32px;
+        padding: 2rem;
+        height: 100%;
+        border: 1px solid rgba(31, 110, 159, 0.1);
+        transition: transform 0.3s ease;
+    }
+
+    .toxicity-score-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .score-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .score-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #1f4662;
+    }
+
+    .score-icon {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, #f0f7ff, #e5f0fa);
+        border-radius: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #1f6e9f;
+        font-size: 1.4rem;
+    }
+
+    .current-score {
+        text-align: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .score-number {
+        font-size: 3.5rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #1f6e9f, #0f3d5e);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        line-height: 1;
+    }
+
+    .score-label {
+        color: #6f8fae;
+        font-size: 0.9rem;
+    }
+
+    .score-progress {
+        background: #e2ecf6;
+        height: 10px;
+        border-radius: 10px;
+        margin: 1rem 0;
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #4CAF50, #ff9800, #f44336);
+        border-radius: 10px;
+        width: {{ points_percentage }}%;
+        position: relative;
+    }
+
+    .progress-fill::after {
+        content: '▼';
+        position: absolute;
+        right: -8px;
+        top: -8px;
+        color: #1f6e9f;
+        font-size: 1rem;
+    }
+
+    .score-warning {
+        background: #fff3e0;
+        border-radius: 16px;
+        padding: 0.8rem;
+        font-size: 0.9rem;
+        color: #b87c1f;
+        text-align: center;
+    }
+
+    .score-blocked {
+        background: #fee9e7;
+        color: #b53b3b;
+    }
+
+    /* Recent Posts Card */
+    .recent-posts-card {
+        background: white;
+        border-radius: 32px;
+        padding: 2rem;
+        border: 1px solid rgba(0,0,0,0.02);
+        box-shadow: 0 15px 35px -20px #1d3f5c;
+    }
+
+    .post-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem 0;
+        border-bottom: 1px solid #e2ecf6;
+    }
+
+    .post-item:last-child {
+        border-bottom: none;
+    }
+
+    .post-avatar {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, #e5f0fa, #d1e5f5);
+        border-radius: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #1f6e9f;
+        font-size: 1.2rem;
+    }
+
+    .post-content {
+        flex: 1;
+    }
+
+    .post-text {
+        font-weight: 500;
+        color: #1f4662;
+        margin-bottom: 0.3rem;
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .post-meta {
+        display: flex;
+        gap: 1rem;
+        font-size: 0.8rem;
+        color: #8aa9c5;
+    }
+
+    .toxicity-indicator {
+        padding: 0.2rem 1rem;
+        border-radius: 60px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .toxicity-low {
+        background: #e0f2e5;
+        color: #1f7a4c;
+    }
+
+    .toxicity-medium {
+        background: #fff3e0;
+        color: #b87c1f;
+    }
+
+    .toxicity-high {
+        background: #fee9e7;
+        color: #b53b3b;
+    }
+
+    .toxicity-safe {
+        background: #e5f0fa;
+        color: #1f6e9f;
+    }
+
+    /* Quick Actions */
+    .quick-actions {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+
+    .action-card {
+        background: white;
+        border-radius: 24px;
+        padding: 1.5rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border: 1px solid rgba(31, 110, 159, 0.1);
+        text-decoration: none;
+        display: block;
+        color: inherit;
+    }
+
+    .action-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 30px -15px #1f6e9f;
+        border-color: #1f6e9f;
+    }
+
+    .action-card.disabled {
+        opacity: 0.5;
+        pointer-events: none;
+        cursor: not-allowed;
+    }
+
+    .action-icon {
+        width: 56px;
+        height: 56px;
+        background: linear-gradient(135deg, #f0f7ff, #e5f0fa);
+        border-radius: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #1f6e9f;
+        font-size: 1.5rem;
+        margin: 0 auto 1rem;
+    }
+
+    .action-title {
+        font-weight: 600;
+        color: #1f4662;
+        margin-bottom: 0.3rem;
+    }
+
+    .action-desc {
+        font-size: 0.8rem;
+        color: #8aa9c5;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 28px;
+        padding: 1.5rem;
+        border: 1px solid rgba(31, 110, 159, 0.08);
+    }
+
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        background: #f0f7ff;
+        border-radius: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #1f6e9f;
+        font-size: 1.3rem;
+        margin-bottom: 1rem;
+    }
+
+    .stat-value {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #1f4662;
+        margin-bottom: 0.2rem;
+    }
+
+    .stat-label {
+        font-size: 0.9rem;
+        color: #8aa9c5;
+    }
+
+    /* Activity Timeline */
+    .timeline {
+        position: relative;
+        padding-left: 2rem;
+    }
+
+    .timeline::before {
+        content: '';
+        position: absolute;
+        left: 7px;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: #e2ecf6;
+    }
+
+    .timeline-item {
+        position: relative;
+        padding-bottom: 1.5rem;
+    }
+
+    .timeline-dot {
+        position: absolute;
+        left: -2rem;
+        top: 0;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: white;
+        border: 3px solid #1f6e9f;
+    }
+
+    .timeline-content {
+        background: white;
+        border-radius: 20px;
+        padding: 1.2rem;
+        border: 1px solid #e2ecf6;
+    }
+
+    .timeline-time {
+        font-size: 0.75rem;
+        color: #8aa9c5;
+        margin-bottom: 0.3rem;
+    }
+
+    .timeline-title {
+        font-weight: 600;
+        color: #1f4662;
+        margin-bottom: 0.3rem;
+    }
+
+    @media (max-width: 992px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        .welcome-title {
+            font-size: 1.8rem;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .quick-actions {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Welcome Banner -->
+<div class="welcome-banner">
+    <div class="welcome-content">
+        <h1 class="welcome-title">
+            Welcome back, {% if user.name %}{{ user.name }}{% else %}{{ user.email }}{% endif %}! 👋
+        </h1>
+        <p class="welcome-subtitle">Track your toxicity score, manage posts, and stay safe in the community.</p>
+        <div class="welcome-stats">
+            <span class="welcome-stat"><i class="far fa-calendar"></i> Member since {{ member_since }}</span>
+            <span class="welcome-stat"><i class="far fa-clock"></i> Points: {{ toxicity_points }}/20</span>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Grid -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon">
+            <i class="fas fa-file-alt"></i>
+        </div>
+        <div class="stat-value">{{ total_posts }}</div>
+        <div class="stat-label">Total Posts</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">
+            <i class="fas fa-chart-line"></i>
+        </div>
+        <div class="stat-value">{{ toxicity_points }}</div>
+        <div class="stat-label">Toxicity Points</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="stat-value">{{ safe_posts }}</div>
+        <div class="stat-label">Safe Posts</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <div class="stat-value">{{ flagged_posts }}</div>
+        <div class="stat-label">Flagged Posts</div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <!-- Toxicity Score Card -->
+    <div class="toxicity-score-card">
+        <div class="score-header">
+            <span class="score-title">Toxicity Score</span>
+            <span class="score-icon"><i class="fas fa-shield-alt"></i></span>
+        </div>
+        <div class="current-score">
+            <div class="score-number">{{ toxicity_points }}</div>
+            <div class="score-label">Current Points / 20 Limit</div>
+        </div>
+        <div class="score-progress">
+            <div class="progress-fill" style="width: {{ points_percentage }}%;"></div>
+        </div>
+        <div class="score-warning {% if is_blocked %}score-blocked{% endif %}">
+            <i class="fas fa-info-circle"></i>
+            {% if is_blocked %}
+                <span>🚫 Your account is blocked. You cannot create new posts.</span>
+            {% elif points_remaining <= 5 %}
+                <span>⚠️ Warning! You have only {{ points_remaining }} points left before account block!</span>
+            {% elif points_remaining <= 10 %}
+                <span>⚠️ Moderate activity detected. {{ points_remaining }} points remaining.</span>
+            {% else %}
+                <span>✅ You're in good standing. {{ points_remaining }} points remaining.</span>
+            {% endif %}
+        </div>
+        <div style="margin-top: 1.5rem;">
+            <h4 style="color: #1f4662; margin-bottom: 1rem; font-size: 0.95rem;">Toxicity Breakdown</h4>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                <span style="color: #6f8fae;">Low (30-50%)</span>
+                <span style="font-weight: 600; color: #1f7a4c;">{{ low_points }} points</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                <span style="color: #6f8fae;">Medium (50-70%)</span>
+                <span style="font-weight: 600; color: #b87c1f;">{{ medium_points }} points</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                <span style="color: #6f8fae;">High (>70%)</span>
+                <span style="font-weight: 600; color: #b53b3b;">{{ high_points }} points</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="toxicity-score-card">
+        <div class="score-header">
+            <span class="score-title">Quick Actions</span>
+            <span class="score-icon"><i class="fas fa-bolt"></i></span>
+        </div>
+        <div class="quick-actions">
+            <a href="#" class="action-card {% if is_blocked %}disabled{% endif %}">
+                <div class="action-icon">
+                    <i class="fas fa-pen"></i>
+                </div>
+                <div class="action-title">Create Post</div>
+                <div class="action-desc">Share your thoughts</div>
+            </a>
+            <a href="#" class="action-card">
+                <div class="action-icon">
+                    <i class="fas fa-file-lines"></i>
+                </div>
+                <div class="action-title">My Posts</div>
+                <div class="action-desc">View all posts</div>
+            </a>
+            <a href="#" class="action-card">
+                <div class="action-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="action-title">Toxicity Score</div>
+                <div class="action-desc">Detailed analysis</div>
+            </a>
+            <a href="#" class="action-card">
+                <div class="action-icon">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="action-title">Profile</div>
+                <div class="action-desc">Manage account</div>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Posts and Activity -->
+<div class="grid-2" style="margin-top: 1.5rem;">
+    <!-- Recent Posts -->
+    <div class="recent-posts-card">
+        <div class="score-header" style="margin-bottom: 1.5rem;">
+            <span class="score-title"><i class="far fa-clock" style="margin-right: 8px;"></i> Recent Posts</span>
+            <a href="{% url 'my_posts' %}" style="color: #1f6e9f; text-decoration: none; font-size: 0.9rem;">View all <i class="fas fa-arrow-right"></i></a>
+        </div>
+        
+        {% for post in recent_posts %}
+        <div class="post-item">
+            <div class="post-avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <div class="post-content">
+                <div class="post-text">{{ post.text_content|truncatechars:50 }}</div>
+                <div class="post-meta">
+                    <span><i class="far fa-clock"></i> {{ post.created_at|timesince }} ago</span>
+                    <span class="toxicity-indicator toxicity-{{ post.toxicity_level }}">{{ post.get_toxicity_level_display }}</span>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <p style="color: #8aa9c5; text-align: center; padding: 2rem;">
+            <i class="fas fa-file-alt" style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.3;"></i><br>
+            No posts yet. Create your first post!
+        </p>
+        {% endfor %}
+    </div>
+
+    <!-- Activity Timeline -->
+    <div class="recent-posts-card">
+        <div class="score-header" style="margin-bottom: 1.5rem;">
+            <span class="score-title"><i class="fas fa-history" style="margin-right: 8px;"></i> Recent Activity</span>
+            <span class="badge">Last 7 days</span>
+        </div>
+
+        <div class="timeline">
+            {% for post in recent_posts|slice:":4" %}
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-time"><i class="far fa-clock"></i> {{ post.created_at|timesince }} ago</div>
+                    <div class="timeline-title">Post created</div>
+                    <div style="font-size: 0.85rem; color: #6f8fae;">
+                        Toxicity: {{ post.get_toxicity_level_display }} · +{{ post.points }} point{{ post.points|pluralize }}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <p style="color: #8aa9c5; text-align: center;">No recent activity</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Tips Card -->
+<div class="card" style="background: linear-gradient(145deg, #f8fcff, #f0f7ff);">
+    <div class="card-header">
+        <span><i class="fas fa-lightbulb" style="margin-right: 8px; color: #ffb347;"></i> Tips to Maintain Low Toxicity</span>
+        <span class="badge badge-success">Community Guidelines</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+        <div style="display: flex; gap: 0.8rem; align-items: center;">
+            <div style="width: 32px; height: 32px; background: #e0f2e5; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #1f7a4c;">
+                <i class="fas fa-check"></i>
+            </div>
+            <span style="color: #1f4662;">Think before you post</span>
+        </div>
+        <div style="display: flex; gap: 0.8rem; align-items: center;">
+            <div style="width: 32px; height: 32px; background: #e0f2e5; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #1f7a4c;">
+                <i class="fas fa-check"></i>
+            </div>
+            <span style="color: #1f4662;">Use respectful language</span>
+        </div>
+        <div style="display: flex; gap: 0.8rem; align-items: center;">
+            <div style="width: 32px; height: 32px; background: #e0f2e5; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #1f7a4c;">
+                <i class="fas fa-check"></i>
+            </div>
+            <span style="color: #1f4662;">Avoid personal attacks</span>
+        </div>
+        <div style="display: flex; gap: 0.8rem; align-items: center;">
+            <div style="width: 32px; height: 32px; background: #e0f2e5; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #1f7a4c;">
+                <i class="fas fa-check"></i>
+            </div>
+            <span style="color: #1f4662;">Stay on topic</span>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const points = {{ toxicity_points }};
+        const limit = 20;
+        const percentage = (points / limit) * 100;
+        
+        // Update progress bar color based on percentage
+        const progressBar = document.querySelector('.progress-fill');
+        if (progressBar) {
+            if (percentage > 80) {
+                progressBar.style.background = 'linear-gradient(90deg, #f44336, #d32f2f)';
+            } else if (percentage > 50) {
+                progressBar.style.background = 'linear-gradient(90deg, #ff9800, #f57c00)';
+            }
+        }
+    });
+</script>
+{% endblock %}

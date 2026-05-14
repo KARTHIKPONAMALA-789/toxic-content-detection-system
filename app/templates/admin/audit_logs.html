@@ -1,0 +1,563 @@
+{% extends "base.html" %}
+
+{% block title %}Audit Logs{% endblock %}
+
+{% block page_title %}Audit Logs{% endblock %}
+
+{% block extra_css %}
+<style>
+    .logs-container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    /* Stats Cards */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 28px;
+        padding: 1.8rem;
+        box-shadow: 0 15px 35px -20px #1d3f5c;
+        border: 1px solid rgba(31, 110, 159, 0.08);
+        transition: transform 0.2s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 20px 40px -15px #1f6e9f;
+    }
+
+    .stat-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .icon-blue { background: #e5f0fa; color: #1f6e9f; }
+    .icon-green { background: #e0f2e5; color: #1f7a4c; }
+    .icon-orange { background: #fff3e0; color: #b87c1f; }
+    .icon-red { background: #fee9e7; color: #b53b3b; }
+
+    .stat-value {
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: #1f4662;
+        line-height: 1;
+    }
+
+    .stat-label {
+        color: #8aa9c5;
+        font-size: 0.9rem;
+    }
+
+    /* Filter Section */
+    .filter-section {
+        background: white;
+        border-radius: 28px;
+        padding: 1.8rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 15px 35px -20px #1d3f5c;
+        border: 1px solid rgba(31, 110, 159, 0.08);
+    }
+
+    .filter-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #1f4662;
+        margin-bottom: 1.2rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .filter-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr auto;
+        gap: 1rem;
+        align-items: end;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+    }
+
+    .filter-label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #8aa9c5;
+        text-transform: uppercase;
+    }
+
+    .filter-input, .filter-select {
+        padding: 0.8rem 1.2rem;
+        border: 2px solid #e2ecf6;
+        border-radius: 16px;
+        font-size: 0.95rem;
+        background: #f8fcff;
+    }
+
+    .filter-input:focus, .filter-select:focus {
+        outline: none;
+        border-color: #1f6e9f;
+    }
+
+    .filter-btn {
+        background: #1f6e9f;
+        color: white;
+        border: none;
+        padding: 0.8rem 2rem;
+        border-radius: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .filter-btn:hover {
+        background: #15527a;
+    }
+
+    .reset-btn {
+        background: white;
+        color: #6f8fae;
+        border: 2px solid #e2ecf6;
+        padding: 0.8rem 2rem;
+        border-radius: 16px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    /* Chart Card */
+    .chart-card {
+        background: white;
+        border-radius: 28px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 15px 35px -20px #1d3f5c;
+        border: 1px solid rgba(31, 110, 159, 0.08);
+    }
+
+    .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    .chart-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #1f4662;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .chart-title i {
+        color: #1f6e9f;
+    }
+
+    .chart-period {
+        background: #f0f7ff;
+        padding: 0.4rem 1.2rem;
+        border-radius: 60px;
+        font-size: 0.85rem;
+        color: #1f6e9f;
+        font-weight: 500;
+    }
+
+    .chart-container {
+        height: 250px;
+        display: flex;
+        align-items: flex-end;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .chart-bar {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .bar {
+        width: 100%;
+        background: linear-gradient(180deg, #1f6e9f, #15527a);
+        border-radius: 12px 12px 6px 6px;
+        transition: height 0.3s ease;
+        min-height: 4px;
+    }
+
+    .bar-label {
+        font-size: 0.8rem;
+        color: #8aa9c5;
+        transform: rotate(-45deg);
+        white-space: nowrap;
+    }
+
+    /* Logs Table */
+    .table-card {
+        background: white;
+        border-radius: 28px;
+        padding: 2rem;
+        box-shadow: 0 15px 35px -20px #1d3f5c;
+        border: 1px solid rgba(31, 110, 159, 0.08);
+    }
+
+    .table-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .table-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #1f4662;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .table-title i {
+        color: #1f6e9f;
+    }
+
+    .table-stats {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .badge {
+        padding: 0.4rem 1.2rem;
+        border-radius: 60px;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    .badge-low { background: #e0f2e5; color: #1f7a4c; }
+    .badge-medium { background: #fff3e0; color: #b87c1f; }
+    .badge-high { background: #fee9e7; color: #b53b3b; }
+    .badge-safe { background: #e5f0fa; color: #1f6e9f; }
+
+    .logs-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .logs-table th {
+        text-align: left;
+        padding: 1rem 0.5rem;
+        color: #8aa9c5;
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        border-bottom: 2px solid #e2ecf6;
+    }
+
+    .logs-table td {
+        padding: 1.2rem 0.5rem;
+        border-bottom: 1px solid #e2ecf6;
+        color: #1f4662;
+        vertical-align: middle;
+    }
+
+    .user-info {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+    }
+
+    .user-avatar {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #f0f7ff, #e5f0fa);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #1f6e9f;
+        font-weight: 600;
+    }
+
+    .toxicity-badge {
+        padding: 0.3rem 1rem;
+        border-radius: 60px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .tox-low { background: #e0f2e5; color: #1f7a4c; }
+    .tox-medium { background: #fff3e0; color: #b87c1f; }
+    .tox-high { background: #fee9e7; color: #b53b3b; }
+    .tox-safe { background: #e5f0fa; color: #1f6e9f; }
+
+    .action-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        border: none;
+        cursor: pointer;
+        transition: 0.2s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        text-decoration: none;
+    }
+
+    .btn-view {
+        background: #f0f7ff;
+        color: #1f6e9f;
+    }
+
+    .btn-view:hover {
+        background: #1f6e9f;
+        color: white;
+    }
+
+    @media (max-width: 992px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        .filter-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+        .table-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="logs-container">
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-header">
+                <div class="stat-icon icon-blue">
+                    <i class="fas fa-history"></i>
+                </div>
+            </div>
+            <div class="stat-value">{{ total_logs }}</div>
+            <div class="stat-label">Total Logs</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-header">
+                <div class="stat-icon icon-green">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+            </div>
+            <div class="stat-value">{{ safe_logs }}</div>
+            <div class="stat-label">Safe Logs</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-header">
+                <div class="stat-icon icon-orange">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+            </div>
+            <div class="stat-value">{{ low_logs|add:medium_logs|add:high_logs }}</div>
+            <div class="stat-label">Toxic Logs</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-header">
+                <div class="stat-icon icon-red">
+                    <i class="fas fa-fire"></i>
+                </div>
+            </div>
+            <div class="stat-value">{{ total_points }}</div>
+            <div class="stat-label">Total Points</div>
+        </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="filter-section">
+        <div class="filter-title">
+            <i class="fas fa-filter" style="color: #1f6e9f;"></i>
+            Filter Audit Logs
+        </div>
+        <form method="GET" action="{% url 'audit_logs' %}">
+            <div class="filter-grid">
+                <div class="filter-group">
+                    <span class="filter-label">Search User</span>
+                    <input type="text" name="user" class="filter-input" placeholder="User name or email..." value="{{ user_filter }}">
+                </div>
+                <div class="filter-group">
+                    <span class="filter-label">Toxicity Level</span>
+                    <select name="level" class="filter-select">
+                        <option value="">All Levels</option>
+                        <option value="safe" {% if level_filter == 'safe' %}selected{% endif %}>Safe</option>
+                        <option value="low" {% if level_filter == 'low' %}selected{% endif %}>Low</option>
+                        <option value="medium" {% if level_filter == 'medium' %}selected{% endif %}>Medium</option>
+                        <option value="high" {% if level_filter == 'high' %}selected{% endif %}>High</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <span class="filter-label">From Date</span>
+                    <input type="date" name="date_from" class="filter-input" value="{{ date_from }}">
+                </div>
+                <div class="filter-group">
+                    <span class="filter-label">To Date</span>
+                    <input type="date" name="date_to" class="filter-input" value="{{ date_to }}">
+                </div>
+                <div style="display: flex; gap: 0.5rem;">
+                    <button type="submit" class="filter-btn">
+                        <i class="fas fa-search"></i> Apply
+                    </button>
+                    <a href="{% url 'audit_logs' %}" class="reset-btn">
+                        <i class="fas fa-times"></i> Reset
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Activity Chart -->
+    <div class="chart-card">
+        <div class="chart-header">
+            <div class="chart-title">
+                <i class="fas fa-chart-line"></i>
+                Activity Trend (Last 7 Days)
+            </div>
+            <span class="chart-period">Daily Logs</span>
+        </div>
+
+        <div class="chart-container">
+            {% for label in chart_labels|safe %}
+            <div class="chart-bar">
+                {% with index=forloop.counter0 %}
+                <div class="bar" style="height: {% widthratio chart_data|slice:index|first 20 100 %}px;"></div>
+                {% endwith %}
+                <div class="bar-label">{{ label }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Logs Table -->
+    <div class="table-card">
+        <div class="table-header">
+            <div class="table-title">
+                <i class="fas fa-list"></i>
+                Audit Logs
+                <span class="badge badge-low">{{ low_logs }} Low</span>
+                <span class="badge badge-medium">{{ medium_logs }} Medium</span>
+                <span class="badge badge-high">{{ high_logs }} High</span>
+            </div>
+            <div class="table-stats">
+                <span>Showing {{ logs|length }} of {{ total_logs }} logs</span>
+            </div>
+        </div>
+
+        <table class="logs-table">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Action</th>
+                    <th>Toxicity Level</th>
+                    <th>Points</th>
+                    <th>Date & Time</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td>
+                        <div class="user-info">
+                            <div class="user-avatar">{{ log.user.name|slice:":2"|upper }}</div>
+                            <div>
+                                <div style="font-weight: 600;">{{ log.user.name }}</div>
+                                <div style="font-size: 0.8rem; color: #8aa9c5;">{{ log.user.email }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        {% if log.toxicity_level == 'safe' %}
+                            Safe post created
+                        {% else %}
+                            Toxic content detected
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="toxicity-badge tox-{{ log.toxicity_level }}">
+                            {{ log.toxicity_level|title }}
+                        </span>
+                    </td>
+                    <td><strong>+{{ log.points_added }}</strong></td>
+                    <td>
+                        <div>{{ log.created_at|date:"M d, Y" }}</div>
+                        <div style="font-size: 0.8rem; color: #8aa9c5;">{{ log.created_at|time:"H:i:s" }}</div>
+                    </td>
+                    <td>
+                        {% if log.post %}
+                        <a href="#" class="action-btn btn-view" onclick="viewPost({{ log.post.id }})" title="View Post">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 3rem; color: #8aa9c5;">
+                        <i class="fas fa-history" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+                        <br>No audit logs found
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    function viewPost(postId) {
+        // You can reuse the same view post function from toxic_monitoring
+        // This will open the post in a modal
+        alert('View post functionality - Post ID: ' + postId);
+        // You can implement the modal view here
+    }
+</script>
+{% endblock %}

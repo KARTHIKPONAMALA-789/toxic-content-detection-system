@@ -1,0 +1,1126 @@
+{% extends "base.html" %}
+
+{% block title %}Create Post{% endblock %}
+
+{% block page_title %}Create New Post{% endblock %}
+
+{% block extra_css %}
+<style>
+    .create-post-container {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr;
+        gap: 1.5rem;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    /* Main Create Post Card */
+    .create-post-card {
+        background: white;
+        border-radius: 32px;
+        padding: 2rem;
+        box-shadow: 0 20px 40px -20px #1d3f5c;
+        border: 1px solid rgba(31, 110, 159, 0.08);
+    }
+
+    /* User Header */
+    .user-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 2px solid #f0f7ff;
+    }
+
+    .user-avatar-large {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #1f6e9f, #0f3d5e);
+        border-radius: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.8rem;
+        font-weight: 600;
+        box-shadow: 0 10px 20px -8px #1f6e9f;
+    }
+
+    .user-info-large {
+        flex: 1;
+    }
+
+    .user-name-large {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: #1f4662;
+        margin-bottom: 0.3rem;
+    }
+
+    .user-points {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        color: #6f8fae;
+        font-size: 0.95rem;
+    }
+
+    .points-indicator {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .points-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+    }
+
+    .dot-green { background: #4CAF50; }
+    .dot-orange { background: #ff9800; }
+    .dot-red { background: #f44336; }
+
+    /* Form Elements */
+    .form-group {
+        margin-bottom: 2rem;
+    }
+
+    .form-label {
+        display: block;
+        font-weight: 600;
+        color: #1f4662;
+        margin-bottom: 0.8rem;
+        font-size: 1rem;
+    }
+
+    .form-label i {
+        color: #1f6e9f;
+        margin-right: 0.6rem;
+    }
+
+    .post-textarea {
+        width: 100%;
+        padding: 1.5rem;
+        border: 2px solid #e2ecf6;
+        border-radius: 24px;
+        font-size: 1rem;
+        font-family: 'Inter', sans-serif;
+        resize: vertical;
+        transition: all 0.2s ease;
+        background: #f8fcff;
+        min-height: 150px;
+    }
+
+    .post-textarea:focus {
+        outline: none;
+        border-color: #1f6e9f;
+        box-shadow: 0 0 0 4px rgba(31, 110, 159, 0.1);
+        background: white;
+    }
+
+    .char-counter {
+        text-align: right;
+        font-size: 0.85rem;
+        color: #8aa9c5;
+        margin-top: 0.5rem;
+    }
+
+    /* Image Upload */
+    .image-upload-area {
+        border: 2px dashed #cbddec;
+        border-radius: 24px;
+        padding: 2rem;
+        text-align: center;
+        background: #f8fcff;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        position: relative;
+    }
+
+    .image-upload-area:hover {
+        border-color: #1f6e9f;
+        background: #f0f7ff;
+    }
+
+    .image-upload-area.dragover {
+        border-color: #1f6e9f;
+        background: #e5f0fa;
+    }
+
+    .upload-icon {
+        font-size: 3rem;
+        color: #1f6e9f;
+        margin-bottom: 1rem;
+    }
+
+    .upload-text {
+        font-weight: 600;
+        color: #1f4662;
+        margin-bottom: 0.3rem;
+        font-size: 1.1rem;
+    }
+
+    .upload-hint {
+        font-size: 0.9rem;
+        color: #8aa9c5;
+    }
+
+    .image-preview-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-top: 1.5rem;
+        justify-content: center;
+    }
+
+    .preview-item {
+        position: relative;
+        width: 120px;
+        height: 120px;
+        border-radius: 16px;
+        overflow: hidden;
+        border: 3px solid white;
+        box-shadow: 0 8px 20px -10px #1d3f5c;
+    }
+
+    .preview-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .preview-remove {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        width: 28px;
+        height: 28px;
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #b53b3b;
+        cursor: pointer;
+        font-size: 0.9rem;
+        transition: 0.2s;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .preview-remove:hover {
+        background: #b53b3b;
+        color: white;
+    }
+
+    .hidden-input {
+        display: none;
+    }
+
+    /* Action Buttons */
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2.5rem;
+        padding-top: 1.5rem;
+        border-top: 2px solid #f0f7ff;
+    }
+
+    .btn-large {
+        padding: 1rem 2rem;
+        border-radius: 40px;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.8rem;
+        text-decoration: none;
+    }
+
+    .btn-publish {
+        background: linear-gradient(135deg, #1f6e9f, #15527a);
+        color: white;
+        flex: 2;
+        box-shadow: 0 10px 20px -8px #1f6e9f;
+    }
+
+    .btn-publish:hover {
+        background: linear-gradient(135deg, #15527a, #0f3d5e);
+        transform: translateY(-2px);
+        box-shadow: 0 15px 25px -10px #1f6e9f;
+    }
+
+    .btn-publish:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .btn-cancel {
+        background: white;
+        color: #6f8fae;
+        flex: 1;
+        border: 2px solid #e2ecf6;
+        justify-content: center;
+    }
+
+    .btn-cancel:hover {
+        border-color: #1f6e9f;
+        color: #1f6e9f;
+    }
+
+    /* Analysis Sidebar */
+    .analysis-sidebar {
+        background: white;
+        border-radius: 32px;
+        padding: 2rem;
+        box-shadow: 0 20px 40px -20px #1d3f5c;
+        border: 1px solid rgba(31, 110, 159, 0.08);
+        height: fit-content;
+        position: sticky;
+        top: 100px;
+    }
+
+    .analysis-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .analysis-icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #f0f7ff, #e5f0fa);
+        border-radius: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #1f6e9f;
+        font-size: 2rem;
+    }
+
+    .analysis-title h3 {
+        color: #1f4662;
+        font-size: 1.3rem;
+        margin-bottom: 0.2rem;
+    }
+
+    .analysis-title p {
+        color: #8aa9c5;
+        font-size: 0.9rem;
+    }
+
+    /* Live Analysis */
+    .live-analysis {
+        background: linear-gradient(135deg, #f8fcff, #f0f7ff);
+        border-radius: 24px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .analysis-status {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        margin-bottom: 1rem;
+        color: #1f6e9f;
+        font-weight: 500;
+        font-size: 0.95rem;
+    }
+
+    .analysis-spinner {
+        width: 20px;
+        height: 20px;
+        border: 3px solid #e2ecf6;
+        border-top-color: #1f6e9f;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        display: none;
+    }
+
+    .analysis-spinner.active {
+        display: block;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    .analysis-result {
+        text-align: center;
+        padding: 1.5rem;
+        background: white;
+        border-radius: 20px;
+        display: none;
+    }
+
+    .analysis-result.active {
+        display: block;
+    }
+
+    .result-score {
+        font-size: 3rem;
+        font-weight: 700;
+        margin-bottom: 0.3rem;
+        line-height: 1;
+    }
+
+    .result-score.high { color: #b53b3b; }
+    .result-score.medium { color: #b87c1f; }
+    .result-score.low { color: #1f7a4c; }
+    .result-score.safe { color: #1f6e9f; }
+
+    .result-label {
+        font-size: 1.2rem;
+        margin-bottom: 0.8rem;
+        font-weight: 500;
+    }
+
+    .result-points {
+        background: #f0f7ff;
+        padding: 0.6rem;
+        border-radius: 60px;
+        font-size: 1rem;
+        font-weight: 600;
+    }
+
+    /* Toxicity Levels */
+    .toxicity-levels {
+        margin-bottom: 2rem;
+    }
+
+    .level-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.8rem 1rem;
+        border-radius: 18px;
+        margin-bottom: 0.5rem;
+        transition: 0.2s;
+    }
+
+    .level-item:hover {
+        background: #f8fcff;
+    }
+
+    .level-indicator {
+        width: 44px;
+        height: 44px;
+        border-radius: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 1.2rem;
+        flex-shrink: 0;
+    }
+
+    .level-low .level-indicator {
+        background: #e0f2e5;
+        color: #1f7a4c;
+    }
+
+    .level-medium .level-indicator {
+        background: #fff3e0;
+        color: #b87c1f;
+    }
+
+    .level-high .level-indicator {
+        background: #fee9e7;
+        color: #b53b3b;
+    }
+
+    .level-safe .level-indicator {
+        background: #e5f0fa;
+        color: #1f6e9f;
+    }
+
+    .level-info {
+        flex: 1;
+    }
+
+    .level-name {
+        font-weight: 600;
+        color: #1f4662;
+        font-size: 1rem;
+        margin-bottom: 0.2rem;
+    }
+
+    .level-range {
+        font-size: 0.8rem;
+        color: #8aa9c5;
+    }
+
+    .level-points {
+        font-weight: 700;
+        color: #1f4662;
+        font-size: 1.1rem;
+    }
+
+    /* Quick Tips */
+    .tips-list {
+        margin-top: 1rem;
+    }
+
+    .tip-item {
+        display: flex;
+        gap: 0.8rem;
+        align-items: center;
+        padding: 0.8rem 0;
+        border-bottom: 1px solid #e2ecf6;
+    }
+
+    .tip-item:last-child {
+        border-bottom: none;
+    }
+
+    .tip-icon {
+        width: 32px;
+        height: 32px;
+        background: #f0f7ff;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #1f6e9f;
+        font-size: 0.9rem;
+        flex-shrink: 0;
+    }
+
+    .tip-text {
+        color: #1f4662;
+        font-size: 0.95rem;
+    }
+
+    /* Warning Modal */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 20, 40, 0.7);
+        backdrop-filter: blur(8px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 2000;
+    }
+
+    .modal-overlay.active {
+        display: flex;
+    }
+
+    .modal-card {
+        background: white;
+        border-radius: 32px;
+        width: 90%;
+        max-width: 450px;
+        padding: 2rem;
+        text-align: center;
+    }
+
+    .warning-icon {
+        width: 80px;
+        height: 80px;
+        background: #fee9e7;
+        border-radius: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+    }
+
+    .warning-icon i {
+        font-size: 3rem;
+        color: #b53b3b;
+    }
+
+    .modal-title {
+        font-size: 1.5rem;
+        color: #1f4662;
+        margin-bottom: 1rem;
+    }
+
+    .modal-text {
+        color: #6f8fae;
+        margin-bottom: 2rem;
+    }
+
+    .modal-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+    }
+
+    .modal-btn {
+        padding: 0.8rem 2rem;
+        border-radius: 40px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+        border: none;
+    }
+
+    .btn-confirm {
+        background: #b53b3b;
+        color: white;
+    }
+
+    .btn-confirm:hover {
+        background: #922e2e;
+    }
+
+    .btn-cancel-modal {
+        background: #f0f7ff;
+        color: #1f4662;
+    }
+
+    .btn-cancel-modal:hover {
+        background: #e2ecf6;
+    }
+
+    /* Toast Notification */
+    .toast-notification {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        background: white;
+        color: #1f7a4c;
+        padding: 1rem 2rem;
+        border-radius: 60px;
+        box-shadow: 0 15px 40px -15px #1d3f5c;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transform: translateY(100px);
+        opacity: 0;
+        transition: all 0.3s ease;
+        z-index: 2100;
+        border-left: 5px solid #1f7a4c;
+        font-weight: 500;
+    }
+
+    .toast-notification.active {
+        transform: translateY(0);
+        opacity: 1;
+    }
+
+    .toast-notification.error {
+        border-left-color: #b53b3b;
+        color: #b53b3b;
+    }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+        .create-post-container {
+            grid-template-columns: 1fr;
+        }
+        .analysis-sidebar {
+            position: static;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .form-actions {
+            flex-direction: column;
+        }
+        .user-points {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="create-post-container">
+    <!-- Main Create Post Form -->
+    <div class="create-post-card">
+        <div class="user-header">
+            <div class="user-avatar-large">
+                {{ user.name|slice:":1"|upper }}
+            </div>
+            <div class="user-info-large">
+                <div class="user-name-large">{{ user.name }}</div>
+                <div class="user-points">
+                    <span class="points-indicator">
+                        <span class="points-dot 
+                            {% if user.total_points > 15 %}dot-red
+                            {% elif user.total_points > 10 %}dot-orange
+                            {% else %}dot-green{% endif %}">
+                        </span>
+                        <span><strong>{{ user.total_points }}</strong>/20 points</span>
+                    </span>
+                    <span>
+                        <i class="far fa-clock"></i> 
+                        {% with remaining=20|add:"-user.total_points" %}
+                            {{ remaining }} points remaining
+                        {% endwith %}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <form method="POST" action="{% url 'create_post' %}" enctype="multipart/form-data" id="postForm">
+            {% csrf_token %}
+            
+            <!-- 🔴 HIDDEN INPUTS to store toxicity from frontend -->
+            <input type="hidden" name="toxicity_level" id="hiddenToxicityLevel" value="safe">
+            <input type="hidden" name="toxicity_points" id="hiddenToxicityPoints" value="0">
+            <input type="hidden" name="toxicity_score" id="hiddenToxicityScore" value="0">
+            
+            <!-- Post Content -->
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-pen"></i> What's on your mind?
+                </label>
+                <textarea 
+                    name="content" 
+                    class="post-textarea" 
+                    rows="5" 
+                    placeholder="Share your thoughts, ideas, or questions... (Our AI will analyze toxicity)"
+                    id="postContent"
+                    required
+                    minlength="5"
+                ></textarea>
+                <div class="char-counter">
+                    <span id="charCount">0</span> / 2000 characters
+                </div>
+            </div>
+
+            <!-- Image Upload -->
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-image"></i> Add Image (Optional)
+                </label>
+                
+                <div class="image-upload-area" id="dropArea">
+                    <input type="file" name="image" id="fileInput" accept="image/*" class="hidden-input">
+                    <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                    <div class="upload-text">Click to upload or drag and drop</div>
+                    <div class="upload-hint">PNG, JPG, GIF up to 5MB</div>
+                    
+                    <!-- Image Preview Container -->
+                    <div class="image-preview-container" id="imagePreview"></div>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <button type="submit" class="btn-large btn-publish" id="publishBtn">
+                    <i class="fas fa-paper-plane"></i> Publish Post
+                </button>
+                <a href="{% url 'user_dashboard' %}" class="btn-large btn-cancel">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Analysis Sidebar -->
+    <div class="analysis-sidebar">
+        <div class="analysis-header">
+            <div class="analysis-icon">
+                <i class="fas fa-robot"></i>
+            </div>
+            <div class="analysis-title">
+                <h3>Gemini AI Analysis</h3>
+                <p>Real-time toxicity detection</p>
+            </div>
+        </div>
+
+        <!-- Live Analysis Preview -->
+        <div class="live-analysis">
+            <div class="analysis-status">
+                <div class="analysis-spinner" id="analysisSpinner"></div>
+                <span id="analysisStatus">Waiting for input...</span>
+            </div>
+            
+            <div class="analysis-result" id="analysisResult">
+                <div class="result-score" id="toxicityScore">0%</div>
+                <div class="result-label" id="toxicityLabel">SAFE</div>
+                <div class="result-points" id="toxicityPoints">+0 points</div>
+            </div>
+        </div>
+
+        <!-- Toxicity Levels -->
+        <div class="toxicity-levels">
+            <div class="level-item level-safe">
+                <div class="level-indicator">0</div>
+                <div class="level-info">
+                    <div class="level-name">Safe</div>
+                    <div class="level-range">0-30% probability</div>
+                </div>
+                <div class="level-points">+0 pts</div>
+            </div>
+            <div class="level-item level-low">
+                <div class="level-indicator">1</div>
+                <div class="level-info">
+                    <div class="level-name">Low Toxicity</div>
+                    <div class="level-range">30% - 50% probability</div>
+                </div>
+                <div class="level-points">+1 pt</div>
+            </div>
+            <div class="level-item level-medium">
+                <div class="level-indicator">2</div>
+                <div class="level-info">
+                    <div class="level-name">Medium Toxicity</div>
+                    <div class="level-range">50% - 70% probability</div>
+                </div>
+                <div class="level-points">+2 pts</div>
+            </div>
+            <div class="level-item level-high">
+                <div class="level-indicator">4</div>
+                <div class="level-info">
+                    <div class="level-name">High Toxicity</div>
+                    <div class="level-range">>70% probability</div>
+                </div>
+                <div class="level-points">+4 pts</div>
+            </div>
+        </div>
+
+        <!-- Quick Tips -->
+        <div>
+            <h4 style="color: #1f4662; margin-bottom: 1rem; font-size: 1.1rem;">
+                <i class="fas fa-lightbulb" style="color: #ffb347; margin-right: 0.5rem;"></i>
+                Quick Tips
+            </h4>
+            <div class="tips-list">
+                <div class="tip-item">
+                    <div class="tip-icon"><i class="fas fa-check"></i></div>
+                    <div class="tip-text">Be respectful to others</div>
+                </div>
+                <div class="tip-item">
+                    <div class="tip-icon"><i class="fas fa-check"></i></div>
+                    <div class="tip-text">Avoid hate speech and harassment</div>
+                </div>
+                <div class="tip-item">
+                    <div class="tip-icon"><i class="fas fa-check"></i></div>
+                    <div class="tip-text">Keep discussions constructive</div>
+                </div>
+                <div class="tip-item">
+                    <div class="tip-icon"><i class="fas fa-check"></i></div>
+                    <div class="tip-text">Think before you post</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Warning Modal for High Toxicity -->
+<div class="modal-overlay" id="warningModal">
+    <div class="modal-card">
+        <div class="warning-icon">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <h2 class="modal-title" id="warningTitle">High Toxicity Detected!</h2>
+        <p class="modal-text" id="warningMessage">This post has high toxicity and will add 4 points to your account. Are you sure you want to continue?</p>
+        <div class="modal-actions">
+            <button class="modal-btn btn-cancel-modal" onclick="closeWarningModal()">Cancel</button>
+            <button class="modal-btn btn-confirm" onclick="submitPost()">Continue</button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast-notification" id="toastNotification">
+    <i class="fas fa-check-circle"></i>
+    <span id="toastMessage">Processing...</span>
+</div>
+
+<script>
+    // Get CSRF token
+    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    // Character Counter
+    const postContent = document.getElementById('postContent');
+    const charCount = document.getElementById('charCount');
+    const publishBtn = document.getElementById('publishBtn');
+
+    postContent.addEventListener('input', function() {
+        const length = this.value.length;
+        charCount.textContent = length;
+        
+        // Change color when approaching limit
+        if (length > 1800) {
+            charCount.style.color = '#b87c1f';
+        } else if (length > 1900) {
+            charCount.style.color = '#b53b3b';
+        } else {
+            charCount.style.color = '#8aa9c5';
+        }
+    });
+
+    // Image Upload with Drag & Drop
+    const dropArea = document.getElementById('dropArea');
+    const fileInput = document.getElementById('fileInput');
+    const imagePreview = document.getElementById('imagePreview');
+
+    // Prevent default drag behaviors
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        dropArea.addEventListener(eventName, preventDefaults, false);
+    });
+
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    // Highlight drop area
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dropArea.addEventListener(eventName, highlight, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+        dropArea.addEventListener(eventName, unhighlight, false);
+    });
+
+    function highlight() {
+        dropArea.classList.add('dragover');
+    }
+
+    function unhighlight() {
+        dropArea.classList.remove('dragover');
+    }
+
+    // Handle dropped files
+    dropArea.addEventListener('drop', handleDrop, false);
+
+    function handleDrop(e) {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        handleFiles(files);
+    }
+
+    // Handle click to browse
+    dropArea.addEventListener('click', () => fileInput.click());
+
+    // Handle file selection
+    fileInput.addEventListener('change', function() {
+        handleFiles(this.files);
+    });
+
+    function handleFiles(files) {
+        if (files.length > 0) {
+            const file = files[0];
+            
+            // Validate file size (5MB max)
+            if (file.size > 5 * 1024 * 1024) {
+                showToast('File size must be less than 5MB', true);
+                fileInput.value = '';
+                return;
+            }
+
+            // Validate file type
+            if (!file.type.startsWith('image/')) {
+                showToast('Please upload an image file', true);
+                fileInput.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                imagePreview.innerHTML = `
+                    <div class="preview-item">
+                        <img src="${e.target.result}" alt="Preview">
+                        <div class="preview-remove" onclick="removeImage()">
+                            <i class="fas fa-times"></i>
+                        </div>
+                    </div>
+                `;
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    window.removeImage = function() {
+        fileInput.value = '';
+        imagePreview.innerHTML = '';
+    };
+
+    // Real-time Toxicity Analysis with Gemini API
+    const analysisSpinner = document.getElementById('analysisSpinner');
+    const analysisStatus = document.getElementById('analysisStatus');
+    const analysisResult = document.getElementById('analysisResult');
+    const toxicityScore = document.getElementById('toxicityScore');
+    const toxicityLabel = document.getElementById('toxicityLabel');
+    const toxicityPoints = document.getElementById('toxicityPoints');
+
+    // Hidden input elements
+    const hiddenLevel = document.getElementById('hiddenToxicityLevel');
+    const hiddenPoints = document.getElementById('hiddenToxicityPoints');
+    const hiddenScore = document.getElementById('hiddenToxicityScore');
+
+    let analysisTimer;
+    let currentToxicity = {
+        level: 'safe',
+        points: 0,
+        score: 0
+    };
+
+    postContent.addEventListener('input', function() {
+        const text = this.value;
+
+        if (text.length < 5) {
+            analysisResult.classList.remove('active');
+            analysisStatus.textContent = 'Type at least 5 characters...';
+            return;
+        }
+
+        analysisSpinner.classList.add('active');
+        analysisStatus.textContent = 'Analyzing with Gemini AI...';
+
+        clearTimeout(analysisTimer);
+
+        analysisTimer = setTimeout(() => {
+            fetch(`/check-toxicity/?text=${encodeURIComponent(text)}`)
+                .then(response => response.json())
+                .then(data => {
+                    currentToxicity = data;
+                    
+                    // 🔴 UPDATE HIDDEN FIELDS with toxicity data
+                    hiddenLevel.value = data.level;
+                    hiddenPoints.value = data.points;
+                    hiddenScore.value = data.score;
+                    
+                    analysisSpinner.classList.remove('active');
+                    analysisResult.classList.add('active');
+                    analysisStatus.textContent = 'Analysis complete';
+
+                    toxicityScore.textContent = data.score + '%';
+                    toxicityLabel.textContent = data.level_display || data.level.toUpperCase();
+                    toxicityPoints.textContent = '+' + data.points + ' points';
+
+                    // Update colors based on level
+                    toxicityScore.className = 'result-score ' + data.level;
+                    
+                    // Update publish button style based on toxicity
+                    if (data.level === 'high') {
+                        publishBtn.style.background = 'linear-gradient(135deg, #b53b3b, #922e2e)';
+                    } else if (data.level === 'medium') {
+                        publishBtn.style.background = 'linear-gradient(135deg, #b87c1f, #8f6218)';
+                    } else if (data.level === 'low') {
+                        publishBtn.style.background = 'linear-gradient(135deg, #1f7a4c, #155d38)';
+                    } else {
+                        publishBtn.style.background = 'linear-gradient(135deg, #1f6e9f, #15527a)';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    analysisSpinner.classList.remove('active');
+                    analysisStatus.textContent = 'Error analyzing text';
+                    showToast('Error analyzing text. Please try again.', true);
+                });
+        }, 800);
+    });
+
+    // Form submission with confirmation
+    document.getElementById('postForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const content = postContent.value;
+        
+        if (content.length < 5) {
+            showToast('Post content must be at least 5 characters.', true);
+            return;
+        }
+
+        const level = currentToxicity.level;
+
+        if (level === 'high') {
+            document.getElementById('warningTitle').textContent = 'High Toxicity Detected!';
+            document.getElementById('warningMessage').textContent = 
+                'This post has HIGH toxicity and will add 4 points to your account. Are you sure you want to continue?';
+            document.getElementById('warningModal').classList.add('active');
+        } else if (level === 'medium') {
+            document.getElementById('warningTitle').textContent = 'Medium Toxicity Detected';
+            document.getElementById('warningMessage').textContent = 
+                'This post has MEDIUM toxicity and will add 2 points to your account. Continue?';
+            document.getElementById('warningModal').classList.add('active');
+        } else {
+            // Low toxicity or safe - submit directly
+            submitPost();
+        }
+    });
+
+    function closeWarningModal() {
+        document.getElementById('warningModal').classList.remove('active');
+    }
+
+    function submitPost() {
+        closeWarningModal();
+        
+        // 🔴 UPDATE HIDDEN FIELDS one more time before submit
+        hiddenLevel.value = currentToxicity.level;
+        hiddenPoints.value = currentToxicity.points;
+        hiddenScore.value = currentToxicity.score;
+        
+        // Show loading state
+        publishBtn.disabled = true;
+        publishBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Publishing...';
+        
+        // Submit the form
+        document.getElementById('postForm').submit();
+    }
+
+    // Toast notification function
+    function showToast(message, isError = false) {
+        const toast = document.getElementById('toastNotification');
+        const toastMessage = document.getElementById('toastMessage');
+        
+        toastMessage.textContent = message;
+        
+        if (isError) {
+            toast.classList.add('error');
+        } else {
+            toast.classList.remove('error');
+        }
+        
+        toast.classList.add('active');
+        
+        setTimeout(() => {
+            toast.classList.remove('active');
+        }, 3000);
+    }
+
+    // Load saved draft from localStorage
+    window.addEventListener('load', function() {
+        const savedDraft = localStorage.getItem('postDraft');
+        if (savedDraft && !postContent.value) {
+            if (confirm('You have a saved draft. Would you like to restore it?')) {
+                postContent.value = savedDraft;
+                // Trigger input event to update analysis
+                const event = new Event('input', { bubbles: true });
+                postContent.dispatchEvent(event);
+            }
+        }
+    });
+
+    // Save draft periodically
+    setInterval(function() {
+        if (postContent.value.length > 10) {
+            localStorage.setItem('postDraft', postContent.value);
+        }
+    }, 30000);
+
+    // Clear draft after successful submission
+    {% if messages %}
+        localStorage.removeItem('postDraft');
+    {% endif %}
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        const modal = document.getElementById('warningModal');
+        if (event.target === modal) {
+            modal.classList.remove('active');
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,533 @@
+{% extends "base.html" %}
+
+{% block title %}Toxicity Score{% endblock %}
+
+{% block page_title %}Toxicity Score{% endblock %}
+
+{% block extra_css %}
+<style>
+    .score-container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    /* Overview Cards */
+    .overview-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .overview-card {
+        background: white;
+        border-radius: 28px;
+        padding: 1.8rem;
+        box-shadow: 0 15px 35px -20px #1d3f5c;
+        border: 1px solid rgba(31, 110, 159, 0.08);
+    }
+
+    .overview-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .overview-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .icon-blue { background: #e5f0fa; color: #1f6e9f; }
+    .icon-green { background: #e0f2e5; color: #1f7a4c; }
+    .icon-orange { background: #fff3e0; color: #b87c1f; }
+    .icon-red { background: #fee9e7; color: #b53b3b; }
+
+    .overview-value {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #1f4662;
+        line-height: 1;
+    }
+
+    .overview-label {
+        color: #8aa9c5;
+        font-size: 0.9rem;
+    }
+
+    /* Main Score Card */
+    .main-score-card {
+        background: white;
+        border-radius: 32px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 15px 35px -20px #1d3f5c;
+        border: 1px solid rgba(31, 110, 159, 0.08);
+    }
+
+    .score-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    .score-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: #1f4662;
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+    }
+
+    .score-badge {
+        background: #1f6e9f;
+        color: white;
+        padding: 0.4rem 1.2rem;
+        border-radius: 60px;
+        font-size: 0.9rem;
+    }
+
+    .score-display {
+        display: flex;
+        align-items: center;
+        gap: 3rem;
+        flex-wrap: wrap;
+    }
+
+    .score-circle {
+        position: relative;
+        width: 200px;
+        height: 200px;
+    }
+
+    .circle-bg {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background: #e2ecf6;
+        position: relative;
+    }
+
+    .circle-fill {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background: conic-gradient(
+            {% if total_points > 15 %}#f44336{% elif total_points > 10 %}#ff9800{% else %}#4CAF50{% endif %} 
+            {% widthratio total_points 20 360 %}deg, 
+            #e2ecf6 0deg
+        );
+        mask: radial-gradient(transparent 55%, white 56%);
+        -webkit-mask: radial-gradient(transparent 55%, white 56%);
+    }
+
+    .circle-number {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 3rem;
+        font-weight: 700;
+        color: #1f4662;
+    }
+
+    .score-details {
+        flex: 1;
+    }
+
+    .score-detail-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.8rem 0;
+        border-bottom: 1px solid #e2ecf6;
+    }
+
+    .detail-color {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+    }
+
+    .color-green { background: #4CAF50; }
+    .color-orange { background: #ff9800; }
+    .color-red { background: #f44336; }
+    .color-blue { background: #1f6e9f; }
+
+    .detail-label {
+        flex: 1;
+        color: #1f4662;
+    }
+
+    .detail-count {
+        font-weight: 600;
+        color: #1f4662;
+        margin-right: 1rem;
+    }
+
+    .detail-points {
+        font-weight: 700;
+        min-width: 60px;
+        text-align: right;
+    }
+
+    .points-green { color: #1f7a4c; }
+    .points-orange { color: #b87c1f; }
+    .points-red { color: #b53b3b; }
+    .points-blue { color: #1f6e9f; }
+
+    /* Chart Card */
+    .chart-card {
+        background: white;
+        border-radius: 32px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 15px 35px -20px #1d3f5c;
+        border: 1px solid rgba(31, 110, 159, 0.08);
+    }
+
+    .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    .chart-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #1f4662;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .chart-container {
+        height: 250px;
+        display: flex;
+        align-items: flex-end;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .chart-bar {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .bar {
+        width: 100%;
+        background: linear-gradient(180deg, #1f6e9f, #15527a);
+        border-radius: 12px 12px 6px 6px;
+        transition: height 0.3s ease;
+        min-height: 4px;
+    }
+
+    .bar-label {
+        font-size: 0.8rem;
+        color: #8aa9c5;
+    }
+
+    /* Activity Log */
+    .log-card {
+        background: white;
+        border-radius: 32px;
+        padding: 2rem;
+        box-shadow: 0 15px 35px -20px #1d3f5c;
+        border: 1px solid rgba(31, 110, 159, 0.08);
+    }
+
+    .log-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .log-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #1f4662;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .log-list {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+
+    .log-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem 0;
+        border-bottom: 1px solid #e2ecf6;
+    }
+
+    .log-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .log-icon.low { background: #e0f2e5; color: #1f7a4c; }
+    .log-icon.medium { background: #fff3e0; color: #b87c1f; }
+    .log-icon.high { background: #fee9e7; color: #b53b3b; }
+    .log-icon.safe { background: #e5f0fa; color: #1f6e9f; }
+
+    .log-content {
+        flex: 1;
+    }
+
+    .log-text {
+        color: #1f4662;
+        font-weight: 500;
+        margin-bottom: 0.2rem;
+    }
+
+    .log-time {
+        font-size: 0.8rem;
+        color: #8aa9c5;
+    }
+
+    .log-points {
+        font-weight: 700;
+        font-size: 1.1rem;
+    }
+
+    .log-points.low { color: #1f7a4c; }
+    .log-points.medium { color: #b87c1f; }
+    .log-points.high { color: #b53b3b; }
+    .log-points.safe { color: #1f6e9f; }
+
+    .warning-banner {
+        background: #fff3e0;
+        color: #b87c1f;
+        padding: 1rem 2rem;
+        border-radius: 60px;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .warning-banner.blocked {
+        background: #fee9e7;
+        color: #b53b3b;
+    }
+
+    @media (max-width: 992px) {
+        .overview-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        .score-display {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .overview-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="score-container">
+    {% if is_blocked %}
+    <div class="warning-banner blocked">
+        <i class="fas fa-ban" style="font-size: 1.5rem;"></i>
+        <div>
+            <strong>Account Blocked</strong> - Your account has been blocked due to exceeding 20 points.
+        </div>
+    </div>
+    {% elif points_remaining <= 5 %}
+    <div class="warning-banner">
+        <i class="fas fa-exclamation-triangle" style="font-size: 1.5rem;"></i>
+        <div>
+            <strong>Warning!</strong> You have only {{ points_remaining }} points remaining before your account is blocked.
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Overview Cards -->
+    <div class="overview-grid">
+        <div class="overview-card">
+            <div class="overview-header">
+                <div class="overview-icon icon-blue">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+            </div>
+            <div class="overview-value">{{ total_posts }}</div>
+            <div class="overview-label">Total Posts</div>
+        </div>
+
+        <div class="overview-card">
+            <div class="overview-header">
+                <div class="overview-icon icon-green">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+            </div>
+            <div class="overview-value">{{ total_points }}</div>
+            <div class="overview-label">Total Points</div>
+        </div>
+
+        <div class="overview-card">
+            <div class="overview-header">
+                <div class="overview-icon icon-orange">
+                    <i class="fas fa-hourglass-half"></i>
+                </div>
+            </div>
+            <div class="overview-value">{{ points_remaining }}</div>
+            <div class="overview-label">Points Remaining</div>
+        </div>
+
+        <div class="overview-card">
+            <div class="overview-header">
+                <div class="overview-icon {% if is_blocked %}icon-red{% else %}icon-green{% endif %}">
+                    <i class="fas {% if is_blocked %}fa-ban{% else %}fa-check-circle{% endif %}"></i>
+                </div>
+            </div>
+            <div class="overview-value">{{ user.status|title }}</div>
+            <div class="overview-label">Account Status</div>
+        </div>
+    </div>
+
+    <!-- Main Score Card -->
+    <div class="main-score-card">
+        <div class="score-header">
+            <div class="score-title">
+                <i class="fas fa-chart-pie" style="color: #1f6e9f;"></i>
+                Toxicity Breakdown
+            </div>
+            <div class="score-badge">{{ total_points }}/20 Points</div>
+        </div>
+
+        <div class="score-display">
+            <div class="score-circle">
+                <div class="circle-bg"></div>
+                <div class="circle-fill"></div>
+                <div class="circle-number">{{ total_points }}</div>
+            </div>
+
+            <div class="score-details">
+                <div class="score-detail-item">
+                    <span class="detail-color color-green"></span>
+                    <span class="detail-label">Safe Posts</span>
+                    <span class="detail-count">{{ safe_count }}</span>
+                    <span class="detail-points points-green">{{ safe_points }} pts</span>
+                </div>
+                <div class="score-detail-item">
+                    <span class="detail-color color-green"></span>
+                    <span class="detail-label">Low Toxicity</span>
+                    <span class="detail-count">{{ low_count }}</span>
+                    <span class="detail-points points-green">{{ low_points }} pts</span>
+                </div>
+                <div class="score-detail-item">
+                    <span class="detail-color color-orange"></span>
+                    <span class="detail-label">Medium Toxicity</span>
+                    <span class="detail-count">{{ medium_count }}</span>
+                    <span class="detail-points points-orange">{{ medium_points }} pts</span>
+                </div>
+                <div class="score-detail-item">
+                    <span class="detail-color color-red"></span>
+                    <span class="detail-label">High Toxicity</span>
+                    <span class="detail-count">{{ high_count }}</span>
+                    <span class="detail-points points-red">{{ high_points }} pts</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Activity Chart -->
+    <div class="chart-card">
+        <div class="chart-header">
+            <div class="chart-title">
+                <i class="fas fa-chart-line" style="color: #1f6e9f;"></i>
+                Points Trend (Last 7 Days)
+            </div>
+            <span class="badge">Daily points</span>
+        </div>
+
+        <div class="chart-container">
+            {% with chart_data_list=chart_data|safe %}
+                {% for label in chart_labels|safe %}
+                <div class="chart-bar">
+                    {% with forloop.counter0 as index %}
+                        <div class="bar" style="height: {% widthratio chart_data_list|slice:index|first 10 50 %}px;"></div>
+                    {% endwith %}
+                    <div class="bar-label">{{ label }}</div>
+                </div>
+                {% endfor %}
+            {% endwith %}
+        </div>
+    </div>
+
+    <!-- Activity Log -->
+    <div class="log-card">
+        <div class="log-header">
+            <div class="log-title">
+                <i class="fas fa-history" style="color: #1f6e9f;"></i>
+                Recent Activity
+            </div>
+            <span class="badge">Last 20 entries</span>
+        </div>
+
+        <div class="log-list">
+            {% for log in logs %}
+            <div class="log-item">
+                <div class="log-icon {{ log.toxicity_level }}">
+                    <i class="fas {% if log.toxicity_level == 'high' %}fa-exclamation-triangle{% elif log.toxicity_level == 'medium' %}fa-meh{% elif log.toxicity_level == 'low' %}fa-smile{% else %}fa-check{% endif %}"></i>
+                </div>
+                <div class="log-content">
+                    <div class="log-text">
+                        {% if log.toxicity_level == 'high' %}
+                            High toxicity post detected
+                        {% elif log.toxicity_level == 'medium' %}
+                            Medium toxicity post detected
+                        {% elif log.toxicity_level == 'low' %}
+                            Low toxicity post detected
+                        {% else %}
+                            Safe post created
+                        {% endif %}
+                    </div>
+                    <div class="log-time">
+                        <i class="far fa-clock"></i> {{ log.created_at|timesince }} ago
+                    </div>
+                </div>
+                <div class="log-points {{ log.toxicity_level }}">
+                    +{{ log.points_added }}
+                </div>
+            </div>
+            {% empty %}
+            <div style="text-align: center; padding: 3rem; color: #8aa9c5;">
+                <i class="fas fa-history" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+                <br>No activity yet
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

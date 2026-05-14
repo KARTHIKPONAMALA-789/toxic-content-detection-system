@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ToxiGuard · {% block title %}AI Moderation{% endblock %}</title>
+    
+    <!-- Google Fonts + Font Awesome 6 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Hide scrollbar for Chrome, Safari and Opera */
+        ::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Hide scrollbar for IE, Edge and Firefox */
+        * {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        body {
+            font-family: "Inter", sans-serif;
+            background: #f0f5fa;
+            color: #1e293b;
+            min-height: 100vh;
+        }
+
+        /* ===== LAYOUT WITH VERTICAL SIDEBAR ===== */
+        .app-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Vertical Sidebar Navigation */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #0b273c 0%, #153a54 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            box-shadow: 4px 0 25px rgba(0, 20, 40, 0.2);
+            z-index: 100;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .sidebar-header {
+            padding: 2rem 1.5rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: sticky;
+            top: 0;
+            background: linear-gradient(180deg, #0b273c 0%, #153a54 100%);
+            z-index: 10;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        .sidebar-logo i {
+            font-size: 2rem;
+            color: #7ec8ff;
+            filter: drop-shadow(0 2px 5px rgba(0,150,255,0.3));
+        }
+
+        /* User Info */
+        .user-info {
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 18px;
+            padding: 1.2rem 1rem;
+            margin: 1rem 1.5rem 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(5px);
+            width: calc(100% - 3rem);
+            position: relative;
+            z-index: 5;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: white;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .user-name i {
+            color: #7ec8ff;
+            flex-shrink: 0;
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            background: rgba(126, 200, 255, 0.2);
+            display: inline-block;
+            padding: 0.25rem 1rem;
+            border-radius: 30px;
+            margin-top: 0.6rem;
+            color: #b3e0ff;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+        }
+
+        .user-email {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.6);
+            margin-top: 0.4rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* 🔴 FIXED: Navigation container - takes available space */
+        .sidebar-nav {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            padding: 0;
+        }
+
+        /* Navigation sections container */
+        .nav-sections {
+            flex: 1;
+            padding: 0 1rem;
+        }
+
+        .nav-section {
+            margin-bottom: 2rem;
+        }
+
+        .nav-section-title {
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.4);
+            padding: 0 1rem;
+            margin-bottom: 0.8rem;
+            font-weight: 600;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.9rem 1rem;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            border-radius: 14px;
+            transition: all 0.2s ease;
+            margin-bottom: 0.3rem;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-item i {
+            width: 24px;
+            font-size: 1.2rem;
+            text-align: center;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            transform: translateX(3px);
+        }
+
+        .nav-item.active {
+            background: #2a6c9e;
+            color: white;
+            box-shadow: 0 8px 16px -8px #0a2c44;
+        }
+
+        .nav-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: #7ec8ff;
+            border-radius: 0 4px 4px 0;
+        }
+
+        /* 🔴 FIXED: Logout container - sticks to bottom */
+        .logout-container {
+            margin-top: auto;
+            padding: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            background: linear-gradient(180deg, #0b273c 0%, #153a54 100%);
+            position: sticky;
+            bottom: 0;
+            width: 100%;
+        }
+
+        .nav-item.logout {
+            margin: 0;
+            border-top: none;
+            border-radius: 14px;
+            color: #ffb4b4;
+        }
+
+        .nav-item.logout:hover {
+            background: rgba(255, 80, 80, 0.2);
+            color: white;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            min-height: 100vh;
+            background: #f0f5fa;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+            position: sticky;
+            top: 0;
+            z-index: 90;
+        }
+
+        .page-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1f4662, #2d6e9e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.02em;
+        }
+
+        .top-bar-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .notification-badge {
+            background: white;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1f6e9f;
+            font-size: 1.3rem;
+            cursor: pointer;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            border: 1px solid rgba(0,0,0,0.03);
+            transition: 0.2s;
+        }
+
+        .notification-badge:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 16px rgba(0,80,130,0.1);
+        }
+
+        .notification-badge::after {
+            content: '3';
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            background: #e34f4f;
+            color: white;
+            font-size: 0.7rem;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid white;
+            font-weight: 600;
+        }
+
+        .profile-dropdown {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            background: white;
+            padding: 0.5rem 1.5rem 0.5rem 0.5rem;
+            border-radius: 60px;
+            cursor: pointer;
+            border: 1px solid rgba(0,60,110,0.08);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+            transition: 0.2s;
+        }
+
+        .profile-dropdown:hover {
+            box-shadow: 0 8px 20px rgba(0,80,130,0.08);
+            border-color: rgba(31,110,159,0.2);
+        }
+
+        .profile-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #1f6e9f, #0f3d5e);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 10px rgba(0,80,130,0.2);
+        }
+
+        .profile-info {
+            line-height: 1.4;
+        }
+
+        .profile-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #1f4662;
+            max-width: 150px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .profile-role {
+            font-size: 0.7rem;
+            color: #6f8fae;
+            text-transform: capitalize;
+        }
+
+        /* Content Area */
+        .content-area {
+            padding: 2rem;
+            flex: 1;
+        }
+
+        /* Container for page content */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Cards & UI Elements */
+        .card {
+            background: white;
+            border-radius: 28px;
+            padding: 1.8rem;
+            box-shadow: 0 15px 35px -20px #1d3f5c;
+            border: 1px solid rgba(0,60,110,0.06);
+            margin-bottom: 1.8rem;
+            transition: 0.2s;
+        }
+
+        .card:hover {
+            box-shadow: 0 20px 40px -15px #1d3f5c;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+            color: #1f4662;
+            font-size: 1.1rem;
+        }
+
+        .badge {
+            background: #e5f0fa;
+            border-radius: 60px;
+            padding: 0.4rem 1.4rem;
+            font-weight: 500;
+            color: #195177;
+            font-size: 0.85rem;
+            border: 1px solid rgba(31,110,159,0.1);
+        }
+
+        .badge-success {
+            background: #e0f2e5;
+            color: #1f7a4c;
+        }
+
+        .badge-danger {
+            background: #fee9e7;
+            color: #b53b3b;
+        }
+
+        .badge-warning {
+            background: #fff3d8;
+            color: #b87c1f;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.8rem;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.8rem;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.8rem;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.8rem 1.8rem;
+            border-radius: 60px;
+            border: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1f6e9f, #15527a);
+            color: white;
+            box-shadow: 0 8px 16px -8px #1f6e9f;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #15527a, #0f3d5e);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 20px -10px #1f6e9f;
+        }
+
+        .btn-outline {
+            border: 2px solid #1f6e9f;
+            background: transparent;
+            color: #1f6e9f;
+        }
+
+        .btn-outline:hover {
+            background: #1f6e9f;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #e34f4f;
+            color: white;
+        }
+
+        /* Tables */
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th {
+            text-align: left;
+            padding: 1rem 0.8rem;
+            color: #4a6f8c;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border-bottom: 2px solid #e2ecf6;
+        }
+
+        .table td {
+            padding: 1rem 0.8rem;
+            border-bottom: 1px solid #e2ecf6;
+            color: #1e3f5c;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 80px;
+            }
+            .sidebar-logo span, .user-info, .nav-item span, .nav-section-title, .logout-container span {
+                display: none;
+            }
+            .sidebar-header {
+                padding: 1.5rem 0.5rem;
+            }
+            .nav-item {
+                justify-content: center;
+                padding: 1rem 0;
+            }
+            .nav-item i {
+                margin: 0;
+                font-size: 1.4rem;
+            }
+            .logout-container {
+                padding: 0.5rem;
+                display: flex;
+                justify-content: center;
+            }
+            .nav-item.logout {
+                width: 40px;
+                height: 40px;
+                padding: 0;
+                justify-content: center;
+            }
+            .main-content {
+                margin-left: 80px;
+            }
+            .grid-4 { grid-template-columns: repeat(2,1fr); }
+        }
+
+        @media (max-width: 768px) {
+            .grid-3, .grid-2 { grid-template-columns: 1fr; }
+            .top-bar { padding: 1rem; }
+            .profile-info { display: none; }
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from { transform: translateY(10px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .content-area {
+            animation: slideIn 0.3s ease;
+        }
+
+        /* Message alerts */
+        .alert {
+            padding: 1rem 1.8rem;
+            border-radius: 60px;
+            margin-bottom: 2rem;
+            font-weight: 500;
+            border-left: 5px solid;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+        }
+
+        .alert-success {
+            background: #e3f7e7;
+            border-left-color: #1f7a4c;
+            color: #1f7a4c;
+        }
+
+        .alert-error {
+            background: #fee9e7;
+            border-left-color: #b53b3b;
+            color: #b53b3b;
+        }
+
+        .alert-info {
+            background: #e5f0fa;
+            border-left-color: #1f6e9f;
+            color: #1f6e9f;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="app-wrapper">
+        <!-- VERTICAL SIDEBAR -->
+        <aside class="sidebar">
+            <!-- Logo Only in Header (Fixed) -->
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="fas fa-shield-halos"></i>
+                    <span>ToxiGuard</span>
+                </div>
+            </div>
+
+            <!-- User Info -->
+            {% if request.session.role %}
+            <div class="user-info">
+                <div class="user-name">
+                    <i class="fas fa-user-circle"></i>
+                    {% if request.session.role == "admin" %}
+                        Admin
+                    {% else %}
+                        {{ request.session.name|default:request.session.email|truncatechars:20 }}
+                    {% endif %}
+                </div>
+                <div class="user-role">
+                    <i class="fas fa-badge-check" style="font-size:0.7rem;"></i>
+                    {{ request.session.role|title }}
+                </div>
+                <div class="user-email">
+                    <i class="far fa-envelope" style="font-size:0.7rem; margin-right:4px;"></i>
+                    {{ request.session.email|truncatechars:22 }}
+                </div>
+            </div>
+            {% else %}
+            <div class="user-info">
+                <div class="user-name">
+                    <i class="fas fa-user-circle"></i>
+                    Guest User
+                </div>
+                <div class="user-role">
+                    Not logged in
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Navigation -->
+            <nav class="sidebar-nav">
+                <!-- All navigation sections container -->
+                <div class="nav-sections">
+                    <!-- Role-based navigation sections -->
+                    {% if request.session.role == "admin" %}
+                    <!-- ADMIN NAVIGATION -->
+                    <div class="nav-section">
+                        <div class="nav-section-title">Admin Core</div>
+                        <a href="{% url 'admin_dashboard' %}" class="nav-item {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+                            <i class="fas fa-chart-pie"></i>
+                            <span>Dashboard</span>
+                        </a>
+                        <a href="{% url 'user_management' %}" class="nav-item {% if request.resolver_match.url_name == 'user_management' %}active{% endif %}">
+                            <i class="fas fa-users"></i>
+                            <span>User Management</span>
+                        </a>
+                        <a href="{% url 'post_statistics' %}" class="nav-item {% if request.resolver_match.url_name == 'post_statistics' %}active{% endif %}">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>Post Statistics</span>
+                        </a>
+                        <a href="{% url 'toxic_monitoring' %}" class="nav-item {% if request.resolver_match.url_name == 'toxic_monitoring' %}active{% endif %}">
+                            <i class="fas fa-skull"></i>
+                            <span>Toxic Monitoring</span>
+                        </a>
+                        <a href="{% url 'account_status' %}" class="nav-item {% if request.resolver_match.url_name == 'account_status' %}active{% endif %}">
+                            <i class="fas fa-flag"></i>
+                            <span>Account Status</span>
+                        </a>
+                    </div>
+
+                    <div class="nav-section">
+                        <div class="nav-section-title">System</div>
+                        <a href="{% url 'audit_logs' %}" class="nav-item {% if request.resolver_match.url_name == 'audit_logs' %}active{% endif %}">
+                            <i class="fas fa-history"></i>
+                            <span>Audit Logs</span>
+                        </a>
+                    </div>
+
+                    {% elif request.session.role == "user" %}
+                    <!-- USER NAVIGATION -->
+                    <div class="nav-section">
+                        <div class="nav-section-title">My Space</div>
+                        <a href="{% url 'user_dashboard' %}" class="nav-item {% if request.resolver_match.url_name == 'user_dashboard' %}active{% endif %}">
+                            <i class="fas fa-home"></i>
+                            <span>Dashboard</span>
+                        </a>
+                        <a href="{% url 'create_post' %}" class="nav-item {% if request.resolver_match.url_name == 'create_post' %}active{% endif %}">
+                            <i class="fas fa-pen"></i>
+                            <span>Create Post</span>
+                        </a>
+                        <a href="{% url 'my_posts' %}" class="nav-item {% if request.resolver_match.url_name == 'my_posts' %}active{% endif %}">
+                            <i class="fas fa-file-lines"></i>
+                            <span>My Posts</span>
+                        </a>
+                        <a href="{% url 'toxicity_score' %}" class="nav-item {% if request.resolver_match.url_name == 'toxicity_score' %}active{% endif %}">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Toxicity Score</span>
+                        </a>
+                    </div>
+
+                    <div class="nav-section">
+                        <div class="nav-section-title">Account</div>
+                        <a href="{% url 'profile' %}" class="nav-item {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+                            <i class="fas fa-user"></i>
+                            <span>Profile</span>
+                        </a>
+                    </div>
+
+                    {% else %}
+                    <!-- PUBLIC/GUEST NAVIGATION -->
+                    <div class="nav-section">
+                        <div class="nav-section-title">Welcome</div>
+                        <a href="{% url 'index' %}" class="nav-item {% if request.resolver_match.url_name == 'index' %}active{% endif %}">
+                            <i class="fas fa-home"></i>
+                            <span>Home</span>
+                        </a>
+                        <a href="#" class="nav-item" onclick="openLoginPopup()">
+                            <i class="fas fa-sign-in-alt"></i>
+                            <span>Login</span>
+                        </a>
+                        <a href="#" class="nav-item" onclick="openRegisterPopup()">
+                            <i class="fas fa-user-plus"></i>
+                            <span>Register</span>
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- 🔴 FIXED: Logout container - always at bottom -->
+                {% if request.session.role %}
+                <div class="logout-container">
+                    <a href="{% url 'logout' %}" class="nav-item logout" onclick="return confirm('Are you sure you want to logout?')">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </a>
+                </div>
+                {% endif %}
+            </nav>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <header class="top-bar">
+                <h1 class="page-title">{% block page_title %}Dashboard{% endblock %}</h1>
+                <div class="top-bar-actions">
+                    {% if request.session.role %}
+                    <!-- Commented out for now -->
+                    {% endif %}
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Django messages -->
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}">
+                            <i class="fas 
+                                {% if message.tags == 'success' %}fa-check-circle
+                                {% elif message.tags == 'error' %}fa-exclamation-circle
+                                {% else %}fa-info-circle
+                                {% endif %} 
+                            " style="margin-right: 8px;"></i>
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <!-- Page specific content -->
+                <div class="container">
+                    {% block content %}
+                    <!-- Default content if none provided -->
+                    <div class="card">
+                        <div class="card-header">
+                            <span><i class="fas fa-robot" style="margin-right: 8px;"></i> Welcome to ToxiGuard</span>
+                            <span class="badge badge-success">AI Powered</span>
+                        </div>
+                        <p style="color: #2b506e; line-height: 1.7;">Enterprise-grade content moderation with Google Gemini API. Real‑time toxicity detection and points‑based blocking system.</p>
+                    </div>
+                    {% endblock %}
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Login Popup (for guest users) -->
+    <div class="popup-overlay" id="loginPopup">
+        <div class="popup-card">
+            <div class="popup-header">
+                <h2><i class="fas fa-lock"></i> Sign in</h2>
+                <button class="close-popup" onclick="closePopup('loginPopup')"><i class="fas fa-times"></i></button>
+            </div>
+            <form method="POST" action="{% url 'login' %}">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label><i class="far fa-envelope"></i> Email address</label>
+                    <input type="email" name="email" placeholder="admin@gmail.com" required>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> Password</label>
+                    <input type="password" name="password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="popup-btn popup-btn-primary">
+                    <i class="fas fa-sign-in-alt"></i> Sign in
+                </button>
+                <div class="popup-footer">
+                    Don't have an account? <span onclick="switchToRegister()">Create account</span>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Register Popup (for guest users) -->
+    <div class="popup-overlay" id="registerPopup">
+        <div class="popup-card">
+            <div class="popup-header">
+                <h2><i class="fas fa-user-plus"></i> Register</h2>
+                <button class="close-popup" onclick="closePopup('registerPopup')"><i class="fas fa-times"></i></button>
+            </div>
+            <form method="POST" action="{% url 'register' %}">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> Username</label>
+                    <input type="text" name="username" placeholder="johndoe" required>
+                </div>
+                <div class="form-group">
+                    <label><i class="far fa-envelope"></i> Email</label>
+                    <input type="email" name="email" placeholder="user@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> Password</label>
+                    <input type="password" name="password" placeholder="••••••••" required>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-check-circle"></i> Confirm password</label>
+                    <input type="password" name="confirm_password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="popup-btn popup-btn-primary">
+                    <i class="fas fa-user-plus"></i> Create account
+                </button>
+                <div class="popup-footer">
+                    Already have an account? <span onclick="switchToLogin()">Sign in</span>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <style>
+        /* Popup styles (for guest users) - Refined */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 20, 40, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.3s ease;
+        }
+
+        .popup-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .popup-card {
+            background: white;
+            width: 460px;
+            max-width: 94%;
+            border-radius: 40px;
+            padding: 2.5rem;
+            box-shadow: 0 50px 70px -20px #0f2638;
+            transform: scale(0.95);
+            transition: 0.3s;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .popup-overlay.active .popup-card {
+            transform: scale(1);
+        }
+
+        .popup-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .popup-header h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #0f3856, #1f6e9f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .close-popup {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #8aa9c5;
+            transition: 0.2s;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .close-popup:hover {
+            background: #f0f7ff;
+            color: #1f6e9f;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            color: #1f405e;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 1rem 1.2rem;
+            border: 2px solid #e2eef9;
+            border-radius: 30px;
+            font-size: 1rem;
+            transition: 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #1f6e9f;
+            box-shadow: 0 0 0 4px rgba(31,110,159,0.1);
+        }
+
+        .popup-btn {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 30px;
+            border: none;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .popup-btn-primary {
+            background: linear-gradient(135deg, #1f6e9f, #15527a);
+            color: white;
+        }
+
+        .popup-btn-primary:hover {
+            background: linear-gradient(135deg, #15527a, #0f3d5e);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -8px #1f6e9f;
+        }
+
+        .popup-footer {
+            text-align: center;
+            margin-top: 1.8rem;
+            color: #4b6f8c;
+        }
+
+        .popup-footer span {
+            color: #1f6e9f;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+    </style>
+
+    <script>
+        // Popup functions for guest users
+        function openLoginPopup() {
+            document.getElementById('loginPopup').classList.add('active');
+        }
+
+        function openRegisterPopup() {
+            document.getElementById('registerPopup').classList.add('active');
+        }
+
+        function closePopup(popupId) {
+            document.getElementById(popupId).classList.remove('active');
+        }
+
+        function switchToRegister() {
+            closePopup('loginPopup');
+            openRegisterPopup();
+        }
+
+        function switchToLogin() {
+            closePopup('registerPopup');
+            openLoginPopup();
+        }
+
+        // Close popup when clicking outside
+        window.addEventListener('click', function(e) {
+            if (e.target.classList.contains('popup-overlay')) {
+                e.target.classList.remove('active');
+            }
+        });
+
+        // Auto-close alerts after 5 seconds
+        setTimeout(() => {
+            document.querySelectorAll('.alert').forEach(el => {
+                el.style.transition = 'opacity 0.5s';
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 500);
+            });
+        }, 5000);
+
+        // Prevent multiple form submissions
+        document.querySelectorAll('form').forEach(form => {
+            form.addEventListener('submit', function() {
+                const btn = this.querySelector('button[type="submit"]');
+                if (btn) {
+                    btn.disabled = true;
+                    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+                }
+            });
+        });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

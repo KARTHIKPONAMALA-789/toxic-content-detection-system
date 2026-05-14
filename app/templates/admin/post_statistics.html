@@ -1,0 +1,532 @@
+{% extends "base.html" %}
+
+{% block title %}Post Statistics{% endblock %}
+
+{% block page_title %}Post Statistics{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stats-container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    /* Overview Cards */
+    .overview-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .overview-card {
+        background: white;
+        border-radius: 28px;
+        padding: 1.8rem;
+        box-shadow: 0 15px 35px -20px #1d3f5c;
+        border: 1px solid rgba(31, 110, 159, 0.08);
+    }
+
+    .overview-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .overview-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .icon-blue { background: #e5f0fa; color: #1f6e9f; }
+    .icon-green { background: #e0f2e5; color: #1f7a4c; }
+    .icon-orange { background: #fff3e0; color: #b87c1f; }
+    .icon-red { background: #fee9e7; color: #b53b3b; }
+
+    .overview-value {
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: #1f4662;
+        line-height: 1;
+    }
+
+    .overview-label {
+        color: #8aa9c5;
+        font-size: 0.9rem;
+    }
+
+    /* Chart Cards */
+    .chart-card {
+        background: white;
+        border-radius: 28px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 15px 35px -20px #1d3f5c;
+        border: 1px solid rgba(31, 110, 159, 0.08);
+    }
+
+    .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    .chart-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #1f4662;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .chart-title i {
+        color: #1f6e9f;
+    }
+
+    .chart-period {
+        background: #f0f7ff;
+        padding: 0.4rem 1.2rem;
+        border-radius: 60px;
+        font-size: 0.85rem;
+        color: #1f6e9f;
+        font-weight: 500;
+    }
+
+    /* Bar Chart */
+    .chart-container {
+        height: 250px;
+        display: flex;
+        align-items: flex-end;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .chart-bar {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .bar {
+        width: 100%;
+        background: linear-gradient(180deg, #1f6e9f, #15527a);
+        border-radius: 12px 12px 6px 6px;
+        transition: height 0.3s ease;
+        min-height: 4px;
+    }
+
+    .bar-label {
+        font-size: 0.8rem;
+        color: #8aa9c5;
+        transform: rotate(-45deg);
+        white-space: nowrap;
+    }
+
+    /* Toxicity Distribution */
+    .toxicity-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .toxicity-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: #f8fcff;
+        border-radius: 20px;
+    }
+
+    .toxicity-color {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+    }
+
+    .color-blue { background: #1f6e9f; }
+    .color-green { background: #4CAF50; }
+    .color-orange { background: #ff9800; }
+    .color-red { background: #f44336; }
+
+    .toxicity-info {
+        flex: 1;
+    }
+
+    .toxicity-label {
+        color: #1f4662;
+        font-weight: 500;
+    }
+
+    .toxicity-stats {
+        display: flex;
+        gap: 1rem;
+        color: #8aa9c5;
+        font-size: 0.9rem;
+    }
+
+    .toxicity-count {
+        font-weight: 600;
+        color: #1f4662;
+    }
+
+    /* Tables */
+    .table-card {
+        background: white;
+        border-radius: 28px;
+        padding: 2rem;
+        box-shadow: 0 15px 35px -20px #1d3f5c;
+        border: 1px solid rgba(31, 110, 159, 0.08);
+        margin-bottom: 2rem;
+    }
+
+    .table-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .table-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #1f4662;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .table-title i {
+        color: #1f6e9f;
+    }
+
+    .stat-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .stat-table th {
+        text-align: left;
+        padding: 1rem 0.5rem;
+        color: #8aa9c5;
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        border-bottom: 2px solid #e2ecf6;
+    }
+
+    .stat-table td {
+        padding: 1rem 0.5rem;
+        border-bottom: 1px solid #e2ecf6;
+        color: #1f4662;
+    }
+
+    .user-info {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+    }
+
+    .user-avatar {
+        width: 36px;
+        height: 36px;
+        background: linear-gradient(135deg, #f0f7ff, #e5f0fa);
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #1f6e9f;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .toxicity-badge {
+        padding: 0.2rem 1rem;
+        border-radius: 60px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .tox-low { background: #e0f2e5; color: #1f7a4c; }
+    .tox-medium { background: #fff3e0; color: #b87c1f; }
+    .tox-high { background: #fee9e7; color: #b53b3b; }
+    .tox-safe { background: #e5f0fa; color: #1f6e9f; }
+
+    @media (max-width: 992px) {
+        .overview-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        .toxicity-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .overview-grid {
+            grid-template-columns: 1fr;
+        }
+        .chart-container {
+            height: 200px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="stats-container">
+    <!-- Overview Cards -->
+    <div class="overview-grid">
+        <div class="overview-card">
+            <div class="overview-header">
+                <div class="overview-icon icon-blue">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+            </div>
+            <div class="overview-value">{{ total_posts }}</div>
+            <div class="overview-label">Total Posts</div>
+        </div>
+
+        <div class="overview-card">
+            <div class="overview-header">
+                <div class="overview-icon icon-green">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+            </div>
+            <div class="overview-value">{{ toxicity_stats.safe }}</div>
+            <div class="overview-label">Safe Posts</div>
+        </div>
+
+        <div class="overview-card">
+            <div class="overview-header">
+                <div class="overview-icon icon-orange">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+            </div>
+            <div class="overview-value">{{ toxicity_stats.low|add:toxicity_stats.medium|add:toxicity_stats.high }}</div>
+            <div class="overview-label">Toxic Posts</div>
+        </div>
+
+        <div class="overview-card">
+            <div class="overview-header">
+                <div class="overview-icon icon-red">
+                    <i class="fas fa-fire"></i>
+                </div>
+            </div>
+            <div class="overview-value">{{ total_points }}</div>
+            <div class="overview-label">Total Points</div>
+        </div>
+    </div>
+
+    <!-- Toxicity Distribution -->
+    <div class="chart-card">
+        <div class="chart-header">
+            <div class="chart-title">
+                <i class="fas fa-chart-pie"></i>
+                Toxicity Distribution
+            </div>
+            <span class="chart-period">All Time</span>
+        </div>
+
+        <div class="toxicity-grid">
+            <div class="toxicity-item">
+                <span class="toxicity-color color-blue"></span>
+                <div class="toxicity-info">
+                    <div class="toxicity-label">Safe Posts</div>
+                    <div class="toxicity-stats">
+                        <span class="toxicity-count">{{ toxicity_stats.safe }}</span>
+                        <span>{{ toxicity_percentages.safe }}%</span>
+                    </div>
+                </div>
+            </div>
+            <div class="toxicity-item">
+                <span class="toxicity-color color-green"></span>
+                <div class="toxicity-info">
+                    <div class="toxicity-label">Low Toxicity</div>
+                    <div class="toxicity-stats">
+                        <span class="toxicity-count">{{ toxicity_stats.low }}</span>
+                        <span>{{ toxicity_percentages.low }}%</span>
+                    </div>
+                </div>
+            </div>
+            <div class="toxicity-item">
+                <span class="toxicity-color color-orange"></span>
+                <div class="toxicity-info">
+                    <div class="toxicity-label">Medium Toxicity</div>
+                    <div class="toxicity-stats">
+                        <span class="toxicity-count">{{ toxicity_stats.medium }}</span>
+                        <span>{{ toxicity_percentages.medium }}%</span>
+                    </div>
+                </div>
+            </div>
+            <div class="toxicity-item">
+                <span class="toxicity-color color-red"></span>
+                <div class="toxicity-info">
+                    <div class="toxicity-label">High Toxicity</div>
+                    <div class="toxicity-stats">
+                        <span class="toxicity-count">{{ toxicity_stats.high }}</span>
+                        <span>{{ toxicity_percentages.high }}%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 2px solid #e2ecf6;">
+            <div style="display: flex; justify-content: space-between; color: #1f4662;">
+                <span><strong>Average Points per Post:</strong> {{ avg_points }}</span>
+                <span><strong>Total Points:</strong> {{ total_points }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Monthly Trends Chart -->
+    <div class="chart-card">
+        <div class="chart-header">
+            <div class="chart-title">
+                <i class="fas fa-chart-line"></i>
+                Monthly Post Trends
+            </div>
+            <span class="chart-period">Last 6 Months</span>
+        </div>
+
+        <div class="chart-container">
+            {% for label in monthly_labels|safe %}
+            <div class="chart-bar">
+                {% with index=forloop.counter0 %}
+                <div class="bar" style="height: {% widthratio monthly_data|slice:index|first 50 100 %}px;"></div>
+                {% endwith %}
+                <div class="bar-label">{{ label }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Daily Trends Chart -->
+    <div class="chart-card">
+        <div class="chart-header">
+            <div class="chart-title">
+                <i class="fas fa-chart-bar"></i>
+                Daily Post Activity
+            </div>
+            <span class="chart-period">Last 14 Days</span>
+        </div>
+
+        <div class="chart-container">
+            {% for label in daily_labels|safe %}
+            <div class="chart-bar">
+                {% with index=forloop.counter0 %}
+                <div class="bar" style="height: {% widthratio daily_data|slice:index|first 30 100 %}px;"></div>
+                {% endwith %}
+                <div class="bar-label">{{ label }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Top Users Table -->
+    <div class="table-card">
+        <div class="table-header">
+            <div class="table-title">
+                <i class="fas fa-trophy"></i>
+                Top Contributors
+            </div>
+            <span class="chart-period">By Post Count</span>
+        </div>
+
+        <table class="stat-table">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Total Posts</th>
+                    <th>Low</th>
+                    <th>Medium</th>
+                    <th>High</th>
+                    <th>Points</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in user_post_counts %}
+                <tr>
+                    <td>
+                        <div class="user-info">
+                            <div class="user-avatar">{{ user.name|slice:":2"|upper }}</div>
+                            {{ user.name }}
+                        </div>
+                    </td>
+                    <td>{{ user.post_count }}</td>
+                    <td>{{ user.low_count }}</td>
+                    <td>{{ user.medium_count }}</td>
+                    <td>{{ user.high_count }}</td>
+                    <td><strong>{{ user.user_total_points|default:0 }}</strong></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 2rem; color: #8aa9c5;">
+                        No users found
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Recent Posts Table -->
+    <div class="table-card">
+        <div class="table-header">
+            <div class="table-title">
+                <i class="fas fa-history"></i>
+                Recent Posts
+            </div>
+            <span class="chart-period">Last 50 Posts</span>
+        </div>
+
+        <table class="stat-table">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Post</th>
+                    <th>Toxicity</th>
+                    <th>Points</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for post in posts %}
+                <tr>
+                    <td>
+                        <div class="user-info">
+                            <div class="user-avatar">{{ post.user.name|slice:":2"|upper }}</div>
+                            {{ post.user.name }}
+                        </div>
+                    </td>
+                    <td>{{ post.text_content|truncatechars:40 }}</td>
+                    <td>
+                        <span class="toxicity-badge tox-{{ post.toxicity_level }}">
+                            {{ post.get_toxicity_level_display }}
+                        </span>
+                    </td>
+                    <td><strong>+{{ post.points }}</strong></td>
+                    <td>{{ post.created_at|date:"M d, Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="text-align: center; padding: 2rem; color: #8aa9c5;">
+                        No posts found
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
